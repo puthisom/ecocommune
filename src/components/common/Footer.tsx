@@ -3,10 +3,23 @@ import { useApp } from '../../context/AppContext';
 import { MapPin, Heart, ShieldCheck, RefreshCw, Mail, Phone } from 'lucide-react';
 
 export const Footer: React.FC = () => {
-  const { setCustomerTab, setProfileSubTab, setViewRole, setSelectedCategory, setBrandCollectionId } = useApp();
+  const {
+    customerTab,
+    viewRole,
+    setCustomerTab,
+    setProfileSubTab,
+    setViewRole,
+    setSelectedCategory,
+    setBrandCollectionId
+  } = useApp();
+  const isMarketplace = viewRole === 'customer' && customerTab === 'marketplace';
 
   return (
-    <footer className="bg-[#FFFFFF] border-t border-[#DCE4DB] text-xs text-[#718078] mt-16">
+    <footer
+      className={`border-t border-[#DCE4DB] bg-[#FFFFFF] text-xs text-[#718078] ${
+        isMarketplace ? 'mt-2 sm:mt-8 lg:mt-16' : 'mt-16'
+      }`}
+    >
       <div className="container mx-auto px-4 lg:px-8 py-10 sm:py-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
           {/* Brand & Mission Column */}

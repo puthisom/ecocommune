@@ -1,21 +1,333 @@
 import React from 'react';
 import { useApp } from '../../context/AppContext';
 import {
-  Search,
-  Heart,
-  ShoppingBag,
-  X,
-  MapPin,
-  Store,
+  ArrowRight,
   ArrowUpDown,
-  RefreshCw,
+  Heart,
   Layers,
   Leaf,
+  MapPin,
+  RefreshCw,
   ShieldCheck,
-  ArrowRight
+  ShoppingBag,
+  Sparkles,
+  Store
 } from 'lucide-react';
-import { ProductCategory } from '../../types';
+import { Brand, Product, ProductCategory } from '../../types';
 import { INITIAL_PRODUCTS } from '../../data/mockData';
+import heroImage from '../../assets/images/hero_sustainable_cambodia_1794475237727.jpg';
+
+interface EditorialHomeProps {
+  activeBrands: Brand[];
+  activeBrandCollection?: Brand;
+  sortedProducts: Product[];
+  selectedCategory: ProductCategory | 'All';
+  categoryCards: {
+    name: ProductCategory | 'All';
+    label: string;
+    icon: React.ReactNode;
+    count: number;
+  }[];
+  onSelectCategory: (category: ProductCategory | 'All') => void;
+  onSelectShop: (brandId: string) => void;
+  onResetFilters: () => void;
+}
+
+const EditorialHome: React.FC<EditorialHomeProps> = ({
+  activeBrands,
+  activeBrandCollection,
+  sortedProducts,
+  selectedCategory,
+  categoryCards,
+  onSelectCategory,
+  onSelectShop,
+  onResetFilters
+}) => {
+  const {
+    searchQuery,
+    sortBy,
+    setSortBy,
+    setActiveProductModal,
+    setActiveShopModal,
+    setCustomerTab,
+    addToCart,
+    user,
+    toggleFavoriteProduct
+  } = useApp();
+
+  const imageForCategory = (category: ProductCategory | 'All') =>
+    category === 'All'
+      ? sortedProducts[0]?.image || heroImage
+      : sortedProducts.find((product) => product.category === category)?.image
+        || INITIAL_PRODUCTS.find((product) => product.category === category)?.image
+        || heroImage;
+
+  const scrollToProducts = () => {
+    document.getElementById('home-products')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  return (
+    <div className="container mx-auto max-w-7xl px-4 pb-4 sm:px-6 sm:pb-8 lg:px-8 lg:pb-14">
+      <div className="flex items-center gap-3 border-b border-[#DCE4DB] py-3">
+        <nav aria-label="Shop categories" className="hide-scrollbar flex min-w-0 flex-1 items-center gap-5 overflow-x-auto text-sm">
+          {categoryCards.map((category) => (
+            <button
+              key={category.name}
+              onClick={() => {
+                onSelectCategory(category.name);
+                scrollToProducts();
+              }}
+              className={`shrink-0 border-b-2 py-2 font-medium transition-colors ${
+                selectedCategory === category.name
+                  ? 'border-[#286B4A] text-[#286B4A]'
+                  : 'border-transparent text-[#718078] hover:text-[#26332B]'
+              }`}
+            >
+              {category.name === 'All' ? 'Discover' : category.label}
+            </button>
+          ))}
+        </nav>
+      </div>
+
+      <section className="relative isolate mt-4 flex min-h-[370px] items-end overflow-hidden rounded-[1.75rem] bg-[#26332B] sm:min-h-[450px] lg:min-h-[520px]">
+        <img
+          src={heroImage}
+          alt="A view of Cambodia's natural landscape"
+          className="absolute inset-0 -z-20 h-full w-full object-cover"
+        />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#15251c]/85 via-[#15251c]/50 to-transparent" />
+        <div className="max-w-2xl p-6 pb-8 text-white sm:p-10 sm:pb-12 lg:p-14">
+          <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-3 py-1.5 text-xs font-semibold tracking-wide backdrop-blur-sm">
+            <Sparkles className="h-3.5 w-3.5 text-[#E6B84A]" />
+            Thoughtful finds, from local makers
+          </span>
+          <h1 className="max-w-xl font-heading text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
+            Small choices.
+            <br />
+            <span className="text-[#D7E8C9]">A greener everyday.</span>
+          </h1>
+          <p className="mt-4 max-w-md text-sm leading-relaxed text-white/85 sm:text-base">
+            Shop planet-friendlier essentials and support the Cambodian businesses building a more sustainable future.
+          </p>
+          <button
+            onClick={scrollToProducts}
+            className="mt-7 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#26332B] shadow-lg transition-transform hover:-translate-y-0.5"
+          >
+            Explore the collection
+            <ArrowRight className="h-4 w-4" />
+          </button>
+        </div>
+        <div className="absolute bottom-5 right-5 hidden rounded-full border border-white/20 bg-black/20 px-4 py-2 text-xs font-medium text-white backdrop-blur-sm sm:block">
+          Shop local · Live lighter
+        </div>
+      </section>
+
+      <section aria-label="Local partner shops" className="py-8 sm:py-10">
+        <div className="mb-4 flex items-end justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#718078]">Good things grow locally</p>
+            <h2 className="mt-1 font-heading text-xl font-bold text-[#26332B] sm:text-2xl">Meet our community</h2>
+          </div>
+        </div>
+        <div className="hide-scrollbar flex gap-3 overflow-x-auto pb-2">
+          {activeBrands.map((brand) => (
+            <button
+              key={brand.id}
+              onClick={() => setActiveShopModal(brand)}
+              className="flex min-w-[145px] items-center gap-3 rounded-2xl border border-[#DCE4DB] bg-white px-4 py-3 text-left transition-all hover:-translate-y-0.5 hover:border-[#A8C5A0] hover:shadow-sm sm:min-w-[190px]"
+            >
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EDF4EB] text-2xl">{brand.logo}</span>
+              <span className="min-w-0">
+                <span className="block truncate text-xs font-bold text-[#26332B]">{brand.name}</span>
+                <span className="mt-1 block truncate text-[10px] text-[#718078]">{brand.district}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="space-y-4 py-2">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#718078]">Find your next favorite</p>
+          <h2 className="mt-1 font-heading text-xl font-bold text-[#26332B] sm:text-2xl">Shop by category</h2>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+          {categoryCards.filter((category) => category.name !== 'All').map((category) => (
+            <button
+              key={category.name}
+              onClick={() => {
+                onSelectCategory(category.name);
+                scrollToProducts();
+              }}
+              className="group relative isolate aspect-[4/5] overflow-hidden rounded-2xl bg-[#26332B] text-left sm:aspect-[3/4] lg:aspect-[4/3]"
+            >
+              <img
+                src={imageForCategory(category.name)}
+                alt=""
+                className="absolute inset-0 -z-20 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
+              <span className="absolute left-3 top-3 rounded-full bg-white/90 p-2 text-[#286B4A] shadow-sm sm:left-4 sm:top-4">
+                {React.cloneElement(category.icon as React.ReactElement<{ className?: string }>, { className: 'h-4 w-4' })}
+              </span>
+              <span className="absolute inset-x-3 bottom-3 sm:inset-x-4 sm:bottom-4">
+                <span className="block font-heading text-sm font-bold text-white sm:text-base">{category.label}</span>
+                <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-white/80">
+                  {category.count} {category.count === 1 ? 'find' : 'finds'} <ArrowRight className="h-3 w-3" />
+                </span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section id="home-products" className="scroll-mt-24 space-y-4 py-9 sm:py-12">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#718078]">
+              {activeBrandCollection ? `From ${activeBrandCollection.name}` : 'Better basics, picked for you'}
+            </p>
+            <h2 className="mt-1 font-heading text-xl font-bold text-[#26332B] sm:text-2xl">
+              {selectedCategory !== 'All' ? selectedCategory : searchQuery ? 'Search results' : 'Shop all essentials'}
+            </h2>
+            <p className="mt-1 text-xs text-[#718078]">{sortedProducts.length} products</p>
+          </div>
+          <label className="flex items-center gap-2 self-start rounded-lg border border-[#DCE4DB] bg-white px-3 py-2 text-xs text-[#718078] sm:self-auto">
+            <ArrowUpDown className="h-3.5 w-3.5" />
+            <span>Sort</span>
+            <select
+              value={sortBy}
+              onChange={(event) => setSortBy(event.target.value as 'recommended' | 'price-asc' | 'price-desc' | 'newest')}
+              className="bg-transparent font-medium text-[#26332B] focus:outline-none"
+              aria-label="Sort products"
+            >
+              <option value="recommended">Recommended</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="newest">Newest First</option>
+            </select>
+          </label>
+        </div>
+
+        {sortedProducts.length ? (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+            {sortedProducts.map((product) => {
+              const isFavorite = user.favoriteProductIds.includes(product.id);
+              const initialProductImage = INITIAL_PRODUCTS.find((initialProduct) => initialProduct.id === product.id)?.image;
+              return (
+                <article key={product.id} className="overflow-hidden rounded-2xl border border-[#DCE4DB] bg-white">
+                  <div className="relative aspect-square overflow-hidden bg-[#F7F8F2]">
+                    <button
+                      onClick={() => setActiveProductModal(product)}
+                      className="h-full w-full"
+                      aria-label={`View ${product.name} details`}
+                    >
+                      <img
+                        src={product.image}
+                        alt={product.name}
+                        referrerPolicy="no-referrer"
+                        onError={(event) => {
+                          const image = event.currentTarget;
+                          if (initialProductImage && image.getAttribute('src') !== initialProductImage) {
+                            image.src = initialProductImage;
+                          } else {
+                            image.removeAttribute('src');
+                          }
+                        }}
+                        className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
+                      />
+                    </button>
+                    <button
+                      onClick={() => toggleFavoriteProduct(product.id)}
+                      title={isFavorite ? 'Remove favorite' : 'Add favorite'}
+                      aria-label={isFavorite ? 'Remove favorite' : 'Add favorite'}
+                      className={`absolute right-2 top-2 flex h-9 w-9 items-center justify-center rounded-full shadow-sm ${
+                        isFavorite ? 'bg-white text-[#D9534F]' : 'bg-white/90 text-[#718078]'
+                      }`}
+                    >
+                      <Heart className={`h-4 w-4 ${isFavorite ? 'fill-current' : ''}`} />
+                    </button>
+                    <span className="absolute bottom-2 left-2 hidden rounded bg-white/95 px-2 py-0.5 text-[10px] font-semibold text-[#286B4A] sm:block">
+                      {product.category}
+                    </span>
+                  </div>
+                  <div className="p-3 sm:p-4">
+                    <button
+                      onClick={() => onSelectShop(product.brandId)}
+                      className="mb-1 block w-full truncate text-left text-[10px] font-medium text-[#718078] hover:text-[#286B4A]"
+                    >
+                      {product.brandName}
+                    </button>
+                    <button
+                      onClick={() => setActiveProductModal(product)}
+                      className="line-clamp-2 min-h-9 text-left text-xs font-semibold leading-snug text-[#26332B] hover:text-[#286B4A] sm:text-sm"
+                    >
+                      {product.name}
+                    </button>
+                    <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#DCE4DB] pt-3">
+                      <span className="font-heading text-sm font-bold text-[#286B4A]">${product.price.toFixed(2)}</span>
+                      <div className="flex items-center gap-1">
+                        <button
+                          onClick={() => setActiveProductModal(product)}
+                          className="rounded-lg px-2 py-1.5 text-[11px] font-semibold text-[#286B4A] hover:bg-[#EDF4EB]"
+                        >
+                          Details
+                        </button>
+                        <button
+                          disabled={!product.inStock}
+                          onClick={() => addToCart(product, 1)}
+                          title={product.inStock ? 'Add to bag' : 'Out of stock'}
+                          aria-label={product.inStock ? `Add ${product.name} to bag` : 'Out of stock'}
+                          className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#286B4A] text-white transition-colors hover:bg-[#1F543A] disabled:cursor-not-allowed disabled:bg-[#DCE4DB]"
+                        >
+                          <ShoppingBag className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="space-y-3 rounded-2xl border border-[#DCE4DB] bg-white p-8 text-center text-sm text-[#718078]">
+            <Store className="mx-auto h-10 w-10 text-[#A8C5A0]" />
+            <p>No products match these filters. Try another search or category.</p>
+            <button onClick={onResetFilters} className="font-semibold text-[#286B4A] hover:underline">
+              Clear filters
+            </button>
+          </div>
+        )}
+      </section>
+
+      <section className="rounded-3xl bg-[#EDF4EB] p-5 sm:p-8">
+        <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#286B4A]">From Phnom Penh, with care</p>
+            <h2 className="mt-2 max-w-xl font-heading text-xl font-bold text-[#26332B] sm:text-2xl">
+              Every purchase supports a more sustainable local community.
+            </h2>
+          </div>
+          <button
+            onClick={() => setCustomerTab('map')}
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#286B4A] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#1F543A]"
+          >
+            Explore local shops <MapPin className="h-4 w-4" />
+          </button>
+        </div>
+      </section>
+
+      <div className="flex justify-center pt-6">
+        <button
+          onClick={() => setCustomerTab('map')}
+          className="inline-flex items-center gap-2 rounded-xl border border-[#286B4A] px-5 py-3 text-sm font-semibold text-[#286B4A] transition-colors hover:bg-[#EDF4EB]"
+        >
+          Find shops <ArrowRight className="h-4 w-4" />
+        </button>
+      </div>
+    </div>
+  );
+};
 
 export const MarketplacePage: React.FC = () => {
   const {
@@ -29,89 +341,56 @@ export const MarketplacePage: React.FC = () => {
     setBrandCollectionId,
     searchQuery,
     setSearchQuery,
-    sortBy,
-    setSortBy,
-    setActiveProductModal,
-    setActiveShopModal,
-    setSelectedMapShopId,
-    addToCart,
-    user,
-    toggleFavoriteProduct,
-    setCustomerTab
+    sortBy
   } = useApp();
 
-  const activeBrands = brands.filter((b) => b.status !== 'deactivated');
-
-  const categoryCards: {
-    name: ProductCategory | 'All';
-    label: string;
-    icon: React.ReactNode;
-    count: number;
-  }[] = [
-    {
-      name: 'All',
-      label: 'All products',
-      icon: <Store className="w-5 h-5" />,
-      count: products.length
-    },
+  const activeBrands = brands.filter((brand) => brand.status !== 'deactivated');
+  const categoryCards: EditorialHomeProps['categoryCards'] = [
+    { name: 'All', label: 'All products', icon: <Store className="h-5 w-5" />, count: products.length },
     {
       name: 'Reusable Products',
       label: 'Reusable',
-      icon: <RefreshCw className="w-5 h-5" />,
-      count: products.filter((p) => p.category === 'Reusable Products').length
+      icon: <RefreshCw className="h-5 w-5" />,
+      count: products.filter((product) => product.category === 'Reusable Products').length
     },
     {
       name: 'Refill Products',
       label: 'Refill',
-      icon: <Layers className="w-5 h-5" />,
-      count: products.filter((p) => p.category === 'Refill Products').length
+      icon: <Layers className="h-5 w-5" />,
+      count: products.filter((product) => product.category === 'Refill Products').length
     },
     {
       name: 'Recycled Products',
       label: 'Recycled',
-      icon: <Leaf className="w-5 h-5" />,
-      count: products.filter((p) => p.category === 'Recycled Products').length
+      icon: <Leaf className="h-5 w-5" />,
+      count: products.filter((product) => product.category === 'Recycled Products').length
     },
     {
       name: 'Plastic-Free Alternatives',
       label: 'Plastic-Free',
-      icon: <ShieldCheck className="w-5 h-5" />,
-      count: products.filter((p) => p.category === 'Plastic-Free Alternatives').length
+      icon: <ShieldCheck className="h-5 w-5" />,
+      count: products.filter((product) => product.category === 'Plastic-Free Alternatives').length
     }
   ];
 
-  // If a brand collection is active, find that brand
-  const activeBrandCollection = activeBrands.find((b) => b.id === brandCollectionId);
-
-  // Filter products
+  const activeBrandCollection = activeBrands.find((brand) => brand.id === brandCollectionId);
   const filteredProducts = products.filter((product) => {
-    if (brandCollectionId && product.brandId !== brandCollectionId) {
-      return false;
-    }
-
-    if (selectedBrandFilter !== 'All' && product.brandId !== selectedBrandFilter) {
-      return false;
-    }
-
-    if (selectedCategory !== 'All' && product.category !== selectedCategory) {
-      return false;
-    }
+    if (brandCollectionId && product.brandId !== brandCollectionId) return false;
+    if (selectedBrandFilter !== 'All' && product.brandId !== selectedBrandFilter) return false;
+    if (selectedCategory !== 'All' && product.category !== selectedCategory) return false;
 
     if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      const matchName = product.name.toLowerCase().includes(q);
-      const matchBrand = product.brandName.toLowerCase().includes(q);
-      const matchDesc = product.description.toLowerCase().includes(q);
-      const matchCat = product.category.toLowerCase().includes(q);
-      if (!matchName && !matchBrand && !matchDesc && !matchCat) {
-        return false;
-      }
+      const query = searchQuery.toLowerCase();
+      const matchesProduct = product.name.toLowerCase().includes(query);
+      const matchesBrand = product.brandName.toLowerCase().includes(query);
+      const matchesDescription = product.description.toLowerCase().includes(query);
+      const matchesCategory = product.category.toLowerCase().includes(query);
+      if (!matchesProduct && !matchesBrand && !matchesDescription && !matchesCategory) return false;
     }
 
     return true;
   });
 
-  // Sort products
   const sortedProducts = [...filteredProducts].sort((a, b) => {
     if (sortBy === 'price-asc') return a.price - b.price;
     if (sortBy === 'price-desc') return b.price - a.price;
@@ -128,421 +407,23 @@ export const MarketplacePage: React.FC = () => {
     }
   };
 
+  const resetFilters = () => {
+    setSelectedCategory('All');
+    setSelectedBrandFilter('All');
+    setBrandCollectionId(null);
+    setSearchQuery('');
+  };
+
   return (
-    <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-6 sm:space-y-8">
-      {/* Main Marketplace Header & Search */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#DCE4DB]">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#26332B] font-heading">Marketplace</h1>
-        </div>
-
-        <div className="flex items-center gap-2.5 w-full sm:w-auto">
-          <div className="relative flex-1 sm:w-72 sm:flex-initial">
-            <Search className="w-4 h-4 text-[#718078] absolute left-3.5 top-3" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search products or shops..."
-              className="w-full pl-10 pr-9 py-2.5 bg-[#FFFFFF] border border-[#DCE4DB] rounded-xl text-sm focus:outline-none focus:border-[#286B4A] text-[#26332B]"
-            />
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-3 text-[#718078] hover:text-[#26332B]"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-
-          <button
-            onClick={() => setCustomerTab('map')}
-            className="px-3.5 py-2.5 rounded-xl bg-[#EDF4EB] hover:bg-[#DCE4DB] text-[#286B4A] text-xs font-semibold flex items-center justify-center gap-1.5 border border-[#A8C5A0]/60 transition-colors shrink-0"
-          >
-            <MapPin className="w-4 h-4" />
-            <span>Map</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Section 1: Product Categories */}
-      <section className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg sm:text-xl font-bold text-[#26332B] font-heading">Categories</h2>
-          {selectedCategory !== 'All' && (
-            <button
-              onClick={() => setSelectedCategory('All')}
-              className="text-xs font-semibold text-[#286B4A] hover:underline"
-            >
-              Show all categories
-            </button>
-          )}
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
-          {categoryCards.map((cat) => {
-            const isActive = selectedCategory === cat.name;
-            return (
-              <button
-                key={cat.name}
-                onClick={() => setSelectedCategory(cat.name)}
-                className={`text-left p-3 sm:p-4 rounded-2xl border transition-all flex flex-col justify-between min-h-24 ${
-                  isActive
-                    ? 'bg-[#286B4A] text-white border-[#286B4A] eco-shadow-sm'
-                    : 'bg-[#FFFFFF] text-[#26332B] border-[#DCE4DB] hover:border-[#286B4A]'
-                }`}
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <div
-                    className={`w-9 h-9 rounded-xl flex items-center justify-center ${
-                      isActive ? 'bg-white/15 text-white' : 'bg-[#EDF4EB] text-[#286B4A]'
-                    }`}
-                  >
-                    {cat.icon}
-                  </div>
-                  <span
-                    className={`text-xs font-bold tabular-nums ${
-                      isActive ? 'text-[#E6B84A]' : 'text-[#286B4A]'
-                    }`}
-                  >
-                    {cat.count}
-                  </span>
-                </div>
-                <div>
-                  <h3 className="font-bold text-xs sm:text-sm font-heading leading-snug">
-                    {cat.label}
-                  </h3>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Brand Collection Banner (When browsing a specific shop) */}
-      {activeBrandCollection && (
-        <div className="bg-[#FFFFFF] border border-[#286B4A]/30 rounded-2xl p-5 eco-shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-xl bg-[#EDF4EB] text-2xl flex items-center justify-center border border-[#DCE4DB] shrink-0">
-              {activeBrandCollection.logo}
-            </div>
-            <div>
-              <span className="text-[11px] font-semibold text-[#286B4A] uppercase tracking-wider">
-                Filtered by Shop · {activeBrandCollection.district}
-              </span>
-              <h2 className="text-lg sm:text-xl font-bold text-[#26332B] font-heading">
-                Products by {activeBrandCollection.name}
-              </h2>
-            </div>
-          </div>
-
-          <button
-            onClick={() => setBrandCollectionId(null)}
-            className="px-3.5 py-2 text-xs font-semibold rounded-xl bg-[#F7F8F2] hover:bg-[#DCE4DB] text-[#26332B] border border-[#DCE4DB] flex items-center gap-1.5 transition-colors"
-          >
-            <X className="w-4 h-4" />
-            <span>Clear Shop Filter</span>
-          </button>
-        </div>
-      )}
-
-      {/* Section 2: Product Catalog & Sorting */}
-      <section className="space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 className="text-lg sm:text-xl font-bold text-[#26332B] font-heading">
-              {activeBrandCollection
-                ? `${activeBrandCollection.name} Catalog`
-                : selectedCategory === 'All'
-                ? 'All Sustainable Products'
-                : selectedCategory}
-            </h2>
-            <p className="text-xs text-[#718078]">{sortedProducts.length} products</p>
-          </div>
-
-          <div className="flex items-center gap-2.5 flex-wrap">
-            {!brandCollectionId && (
-              <select
-                value={selectedBrandFilter}
-                onChange={(e) => setSelectedBrandFilter(e.target.value)}
-                className="bg-[#FFFFFF] border border-[#DCE4DB] text-[#26332B] rounded-lg px-3 py-2 focus:outline-none focus:border-[#286B4A] text-xs font-medium"
-              >
-                <option value="All">All Shops</option>
-                {activeBrands.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name}
-                  </option>
-                ))}
-              </select>
-            )}
-
-            <div className="flex items-center gap-1.5 bg-[#FFFFFF] border border-[#DCE4DB] rounded-lg px-2.5 py-1.5 text-xs">
-              <ArrowUpDown className="w-3.5 h-3.5 text-[#718078]" />
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as 'recommended' | 'price-asc' | 'price-desc' | 'newest')}
-                className="bg-transparent text-[#26332B] focus:outline-none text-xs font-medium"
-              >
-                <option value="recommended">Sort: Recommended</option>
-                <option value="price-asc">Price: Low to High</option>
-                <option value="price-desc">Price: High to Low</option>
-                <option value="newest">Newest First</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        {/* Active Filter Chips Bar */}
-        {(selectedCategory !== 'All' || selectedBrandFilter !== 'All' || searchQuery || brandCollectionId) && (
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[#718078]">
-            <span>Active filters:</span>
-            {selectedCategory !== 'All' && (
-              <span className="bg-[#EDF4EB] text-[#286B4A] px-2.5 py-1 rounded-md flex items-center gap-1 font-medium">
-                Category: {selectedCategory}
-                <button onClick={() => setSelectedCategory('All')}>
-                  <X className="w-3 h-3 hover:text-[#26332B]" />
-                </button>
-              </span>
-            )}
-            {(selectedBrandFilter !== 'All' || brandCollectionId) && (
-              <span className="bg-[#EDF4EB] text-[#286B4A] px-2.5 py-1 rounded-md flex items-center gap-1 font-medium">
-                Shop: {brands.find((b) => b.id === (brandCollectionId || selectedBrandFilter))?.name}
-                <button
-                  onClick={() => {
-                    setSelectedBrandFilter('All');
-                    setBrandCollectionId(null);
-                  }}
-                >
-                  <X className="w-3 h-3 hover:text-[#26332B]" />
-                </button>
-              </span>
-            )}
-            {searchQuery && (
-              <span className="bg-[#EDF4EB] text-[#286B4A] px-2.5 py-1 rounded-md flex items-center gap-1 font-medium">
-                Search: "{searchQuery}"
-                <button onClick={() => setSearchQuery('')}>
-                  <X className="w-3 h-3 hover:text-[#26332B]" />
-                </button>
-              </span>
-            )}
-            <button
-              onClick={() => {
-                setSelectedCategory('All');
-                setSelectedBrandFilter('All');
-                setBrandCollectionId(null);
-                setSearchQuery('');
-              }}
-              className="text-xs text-[#286B4A] font-semibold hover:underline ml-1"
-            >
-              Clear all filters
-            </button>
-          </div>
-        )}
-
-        {/* Product Grid */}
-        {sortedProducts.length === 0 ? (
-          <div className="bg-[#FFFFFF] rounded-2xl border border-[#DCE4DB] p-12 text-center text-[#718078] space-y-3">
-            <Store className="w-12 h-12 text-[#A8C5A0] mx-auto" />
-            <h3 className="text-base font-bold text-[#26332B] font-heading">
-              No products found
-            </h3>
-            <p className="text-xs max-w-sm mx-auto">
-              Try adjusting your search terms or selecting a different category or shop filter.
-            </p>
-            <button
-              onClick={() => {
-                setSelectedCategory('All');
-                setSelectedBrandFilter('All');
-                setSearchQuery('');
-                setBrandCollectionId(null);
-              }}
-              className="bg-[#286B4A] text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-[#1F543A] transition-colors"
-            >
-              Reset Filters
-            </button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5">
-            {sortedProducts.map((prod) => {
-              const isFav = user.favoriteProductIds.includes(prod.id);
-              const initialProductImage = INITIAL_PRODUCTS.find((product) => product.id === prod.id)?.image;
-              return (
-                <div
-                  key={prod.id}
-                  className="bg-[#FFFFFF] rounded-2xl border border-[#DCE4DB] overflow-hidden hover:eco-shadow-sm transition-all flex flex-col justify-between group"
-                >
-                  <div className="relative">
-                    <img
-                      src={prod.image}
-                      alt={prod.name}
-                      referrerPolicy="no-referrer"
-                      className="w-full h-36 sm:h-48 object-cover bg-[#F7F8F2] group-hover:scale-102 transition-transform duration-300"
-                      onError={(e) => {
-                        const image = e.currentTarget;
-                        if (initialProductImage && image.getAttribute('src') !== initialProductImage) {
-                          image.src = initialProductImage;
-                        } else {
-                          image.removeAttribute('src');
-                        }
-                      }}
-                    />
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        toggleFavoriteProduct(prod.id);
-                      }}
-                      className={`absolute top-2.5 right-2.5 p-2 rounded-full backdrop-blur-md transition-colors shadow-xs ${
-                        isFav
-                          ? 'bg-white text-[#D9534F]'
-                          : 'bg-white/80 text-[#718078] hover:text-[#26332B]'
-                      }`}
-                      title={isFav ? 'Remove favorite' : 'Add favorite'}
-                    >
-                      <Heart className={`w-4 h-4 ${isFav ? 'fill-current' : ''}`} />
-                    </button>
-                    <span className="hidden sm:block absolute bottom-2 left-2 text-[10px] font-semibold bg-white/95 text-[#286B4A] px-2 py-0.5 rounded backdrop-blur-xs">
-                      {prod.category}
-                    </span>
-                  </div>
-
-                  <div className="p-3 sm:p-4 flex flex-col justify-between flex-1">
-                    <div>
-                      <button
-                        onClick={() => setBrandCollectionId(prod.brandId)}
-                        className="text-[10px] sm:text-[11px] text-[#718078] hover:text-[#286B4A] truncate mb-0.5 text-left block"
-                      >
-                        {prod.brandName}
-                      </button>
-                      <h3
-                        onClick={() => setActiveProductModal(prod)}
-                        className="font-semibold text-xs sm:text-sm text-[#26332B] line-clamp-2 sm:line-clamp-1 hover:text-[#286B4A] cursor-pointer"
-                      >
-                        {prod.name}
-                      </h3>
-                      <p className="hidden sm:block text-xs text-[#718078] line-clamp-2 mt-1 leading-snug">
-                        {prod.description}
-                      </p>
-                    </div>
-
-                    <div className="mt-3 sm:mt-4 pt-3 border-t border-[#DCE4DB] flex items-center justify-between gap-1">
-                      <div>
-                        <span className="text-base font-bold text-[#286B4A] font-heading tabular-nums">
-                          ${prod.price.toFixed(2)}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          onClick={() => setActiveProductModal(prod)}
-                          className="px-2 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold text-[#286B4A] hover:bg-[#EDF4EB] transition-colors"
-                        >
-                          Details
-                        </button>
-                        <button
-                          disabled={!prod.inStock}
-                          onClick={() => addToCart(prod, 1)}
-                          className={`p-2 rounded-lg transition-colors shadow-xs ${
-                            prod.inStock
-                              ? 'bg-[#286B4A] hover:bg-[#1F543A] text-white'
-                              : 'bg-[#DCE4DB] text-[#718078] cursor-not-allowed'
-                          }`}
-                          title={prod.inStock ? 'Add to Bag' : 'Out of stock'}
-                        >
-                          <ShoppingBag className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </section>
-
-      {/* Section 3: Local shops */}
-      <section className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg sm:text-xl font-bold text-[#26332B] font-heading">Local shops</h2>
-          {brandCollectionId && (
-            <button
-              onClick={() => setBrandCollectionId(null)}
-              className="text-xs font-semibold text-[#286B4A] hover:underline"
-            >
-              Show products from all shops
-            </button>
-          )}
-        </div>
-
-        <div className="bg-[#FFFFFF] rounded-2xl border border-[#DCE4DB] divide-y divide-[#DCE4DB] eco-shadow-sm overflow-hidden">
-          {activeBrands.map((shop) => {
-            const isSelected = brandCollectionId === shop.id;
-            const shopProductCount = products.filter((p) => p.brandId === shop.id).length;
-
-            return (
-              <div
-                key={shop.id}
-                className={`p-3.5 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors ${
-                  isSelected ? 'bg-[#EDF4EB]/50' : 'hover:bg-[#F7F8F2]/60'
-                }`}
-              >
-                <div className="flex items-start gap-3.5 min-w-0 flex-1">
-                  <div className="w-12 h-12 rounded-xl bg-[#EDF4EB] text-2xl flex items-center justify-center border border-[#DCE4DB] shrink-0">
-                    {shop.logo}
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <h3 className="font-bold text-sm sm:text-base text-[#26332B] font-heading">
-                        {shop.name}
-                      </h3>
-                      <span className="text-[10px] font-semibold text-[#286B4A] bg-[#EDF4EB] px-2 py-0.5 rounded">
-                        {shop.category}
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#718078] mt-1">
-                      <span className="flex items-center gap-1">
-                        <MapPin className="w-3.5 h-3.5 text-[#286B4A] shrink-0" />
-                        {shop.district}
-                      </span>
-                      <span>{shopProductCount} products</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-1.5 shrink-0 sm:justify-end">
-                  <button
-                    onClick={() => setActiveShopModal(shop)}
-                    className="px-2.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-semibold text-[#26332B] bg-[#F7F8F2] hover:bg-[#DCE4DB] border border-[#DCE4DB] transition-colors"
-                  >
-                    Info
-                  </button>
-                  <button
-                    onClick={() => {
-                      setSelectedMapShopId(shop.id);
-                      setCustomerTab('map');
-                    }}
-                    className="px-2.5 sm:px-3 py-2 rounded-xl text-[11px] sm:text-xs font-semibold text-[#286B4A] bg-[#EDF4EB] hover:bg-[#DCE4DB] transition-colors flex items-center gap-1"
-                  >
-                    <MapPin className="w-3.5 h-3.5" />
-                    <span>Map</span>
-                  </button>
-                  <button
-                    onClick={() => handleSelectShop(shop.id)}
-                    className={`px-2.5 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-semibold flex items-center gap-1.5 transition-colors ${
-                      isSelected
-                        ? 'bg-[#26332B] text-white hover:bg-[#286B4A]'
-                        : 'bg-[#286B4A] text-white hover:bg-[#1F543A]'
-                    }`}
-                  >
-                    <span>{isSelected ? 'Viewing' : 'Products'}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-    </div>
+    <EditorialHome
+      activeBrands={activeBrands}
+      activeBrandCollection={activeBrandCollection}
+      sortedProducts={sortedProducts}
+      selectedCategory={selectedCategory}
+      categoryCards={categoryCards}
+      onSelectCategory={setSelectedCategory}
+      onSelectShop={handleSelectShop}
+      onResetFilters={resetFilters}
+    />
   );
 };

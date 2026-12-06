@@ -32,7 +32,7 @@ export const Header: React.FC = () => {
   return (
     <header className="sticky top-0 z-40 bg-[#FFFFFF] border-b border-[#DCE4DB] eco-shadow-sm">
       {/* Main Navigation Bar */}
-      <div className="container mx-auto px-4 lg:px-8 py-3 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-4">
+      <div className="container relative mx-auto flex items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:py-3.5 lg:px-8">
         {/* Left: Brand Identity */}
         <button
           onClick={() => {
@@ -40,15 +40,17 @@ export const Header: React.FC = () => {
             setSelectedCategory('All');
             handleNavClick('marketplace');
           }}
-          className="flex items-center gap-2.5 sm:gap-3 text-left group focus:outline-none min-w-0 flex-1 lg:flex-initial"
+          className={`group flex min-w-0 flex-1 items-center gap-2.5 text-left focus:outline-none sm:gap-3 lg:flex-initial max-sm:absolute max-sm:left-1/2 max-sm:top-1/2 max-sm:w-max max-sm:-translate-x-1/2 max-sm:-translate-y-1/2 max-sm:justify-center max-[359px]:gap-1.5 ${
+            showSearchInput ? 'max-sm:invisible' : ''
+          }`}
         >
           <img
             src="/assets/aistudio/Minimalist_Eco_Leaf_Monogram_9945f68d.png"
             alt="ecocommune Logo"
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-cover shadow-xs transition-transform group-hover:scale-105 bg-[#F7F8F2] border border-[#DCE4DB] shrink-0"
+            className="h-8 w-8 shrink-0 rounded-xl border border-[#DCE4DB] bg-[#F7F8F2] object-cover shadow-xs transition-transform group-hover:scale-105 sm:h-10 sm:w-10 max-[359px]:h-7 max-[359px]:w-7"
           />
           <div className="min-w-0">
-            <span className="text-lg sm:text-xl font-bold tracking-tight text-[#26332B] font-heading block leading-none truncate">
+            <span className="block truncate font-heading text-base font-bold leading-none tracking-tight text-[#26332B] sm:text-xl max-[359px]:text-sm">
               ecocommune
             </span>
           </div>
@@ -109,10 +111,10 @@ export const Header: React.FC = () => {
         )}
 
         {/* Right: Search, Role Switcher, Cart, Profile */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3 sm:ml-0">
           {/* Quick Search Bar / Toggle */}
           {showSearchInput ? (
-            <div className="flex items-center bg-[#F7F8F2] border border-[#DCE4DB] rounded-lg px-2.5 py-1 text-sm">
+            <div className="flex items-center rounded-lg border border-[#DCE4DB] bg-[#F7F8F2] px-2.5 py-1 text-sm max-sm:absolute max-sm:left-2.5 max-sm:top-1/2 max-sm:-translate-y-1/2">
               <Search className="w-4 h-4 text-[#718078] mr-2 shrink-0" />
               <input
                 type="text"
@@ -142,7 +144,7 @@ export const Header: React.FC = () => {
           ) : (
             <button
               onClick={() => setShowSearchInput(true)}
-              className="p-2 text-[#718078] hover:text-[#286B4A] hover:bg-[#F7F8F2] rounded-lg transition-colors"
+              className="rounded-lg p-2 text-[#718078] transition-colors hover:bg-[#F7F8F2] hover:text-[#286B4A] max-sm:absolute max-sm:left-2.5 max-sm:top-1/2 max-sm:-translate-y-1/2"
               title="Search"
             >
               <Search className="w-5 h-5" />
@@ -206,7 +208,7 @@ export const Header: React.FC = () => {
               setProfileSubTab('rewards');
               setCustomerTab('profile');
             }}
-            className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#F7F8F2] transition-colors text-left"
+            className="hidden items-center gap-2 rounded-lg p-1.5 text-left transition-colors hover:bg-[#F7F8F2] sm:flex"
             title="Profile & Rewards"
           >
             <div className="w-8 h-8 rounded-full bg-[#A8C5A0]/40 text-[#286B4A] flex items-center justify-center font-semibold text-xs border border-[#A8C5A0] overflow-hidden">
@@ -250,33 +252,38 @@ export const Header: React.FC = () => {
       </div>
 
       {/* Mobile Role Bar */}
-      <div className="sm:hidden px-4 py-1.5 bg-[#F7F8F2] border-t border-[#DCE4DB] flex items-center justify-between text-xs">
-        <span className="text-[#718078] font-medium">Mode:</span>
-        <div className="flex items-center gap-1">
-          <button
-            onClick={() => setViewRole('customer')}
-            className={`px-2 py-0.5 rounded text-[11px] font-medium ${
-              viewRole === 'customer' ? 'bg-[#286B4A] text-white' : 'text-[#718078]'
-            }`}
-          >
-            Customer
-          </button>
-          <button
-            onClick={() => setViewRole('seller')}
-            className={`px-2 py-0.5 rounded text-[11px] font-medium ${
-              viewRole === 'seller' ? 'bg-[#286B4A] text-white' : 'text-[#718078]'
-            }`}
-          >
-            Seller
-          </button>
-          <button
-            onClick={() => setViewRole('admin')}
-            className={`px-2 py-0.5 rounded text-[11px] font-medium ${
-              viewRole === 'admin' ? 'bg-[#286B4A] text-white' : 'text-[#718078]'
-            }`}
-          >
-            Admin
-          </button>
+      <div className="border-t border-[#DCE4DB] bg-[#F7F8F2] px-3 py-2 text-xs sm:hidden">
+        <div className="mx-auto flex max-w-sm items-center justify-between gap-3">
+          <span className="shrink-0 text-[10px] font-bold uppercase tracking-[0.16em] text-[#718078]">Mode</span>
+          <div role="group" aria-label="View mode" className="grid flex-1 grid-cols-3 gap-1 rounded-xl border border-[#DCE4DB] bg-white p-1">
+            <button
+              onClick={() => setViewRole('customer')}
+              aria-pressed={viewRole === 'customer'}
+              className={`min-h-9 rounded-lg px-2 py-1 text-[11px] font-semibold transition-colors ${
+                viewRole === 'customer' ? 'bg-[#286B4A] text-white shadow-sm' : 'text-[#718078] hover:bg-[#EDF4EB]'
+              }`}
+            >
+              Customer
+            </button>
+            <button
+              onClick={() => setViewRole('seller')}
+              aria-pressed={viewRole === 'seller'}
+              className={`min-h-9 rounded-lg px-2 py-1 text-[11px] font-semibold transition-colors ${
+                viewRole === 'seller' ? 'bg-[#286B4A] text-white shadow-sm' : 'text-[#718078] hover:bg-[#EDF4EB]'
+              }`}
+            >
+              Seller
+            </button>
+            <button
+              onClick={() => setViewRole('admin')}
+              aria-pressed={viewRole === 'admin'}
+              className={`min-h-9 rounded-lg px-2 py-1 text-[11px] font-semibold transition-colors ${
+                viewRole === 'admin' ? 'bg-[#286B4A] text-white shadow-sm' : 'text-[#718078] hover:bg-[#EDF4EB]'
+              }`}
+            >
+              Admin
+            </button>
+          </div>
         </div>
       </div>
     </header>
