@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import {
   ArrowRight,
@@ -11,17 +11,24 @@ import {
   ShieldCheck,
   ShoppingBag,
   Sparkles,
-  Store
+  Store,
+  SlidersHorizontal
 } from 'lucide-react';
 import { Brand, Product, ProductCategory } from '../../types';
 import { INITIAL_PRODUCTS } from '../../data/mockData';
 import heroImage from '../../assets/images/hero_sustainable_cambodia_1794475237727.jpg';
+import { VerifiedBadge } from '../common/VerifiedBadge';
+import { StarRating } from '../common/StarRating';
+import { getProductRating } from '../../lib/productReviews';
+import { ProductReview } from '../../types';
 
 interface EditorialHomeProps {
   activeBrands: Brand[];
   activeBrandCollection?: Brand;
   sortedProducts: Product[];
+  productReviews: ProductReview[];
   selectedCategory: ProductCategory | 'All';
+  verifiedBusinessesOnly: boolean;
   categoryCards: {
     name: ProductCategory | 'All';
     label: string;
@@ -29,6 +36,7 @@ interface EditorialHomeProps {
     count: number;
   }[];
   onSelectCategory: (category: ProductCategory | 'All') => void;
+  onToggleVerifiedBusinesses: () => void;
   onSelectShop: (brandId: string) => void;
   onResetFilters: () => void;
 }
@@ -37,9 +45,12 @@ const EditorialHome: React.FC<EditorialHomeProps> = ({
   activeBrands,
   activeBrandCollection,
   sortedProducts,
+  productReviews,
   selectedCategory,
+  verifiedBusinessesOnly,
   categoryCards,
   onSelectCategory,
+  onToggleVerifiedBusinesses,
   onSelectShop,
   onResetFilters
 }) => {
@@ -138,7 +149,10 @@ const EditorialHome: React.FC<EditorialHomeProps> = ({
             >
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EDF4EB] text-2xl">{brand.logo}</span>
               <span className="min-w-0">
-                <span className="block truncate text-xs font-bold text-[#26332B]">{brand.name}</span>
+                <span className="flex items-center gap-1">
+                  <span className="block truncate text-xs font-bold text-[#26332B]">{brand.name}</span>
+                  {brand.status === 'active' && <VerifiedBadge compact />}
+                </span>
                 <span className="mt-1 block truncate text-[10px] text-[#718078]">{brand.district}</span>
               </span>
             </button>
@@ -192,7 +206,41 @@ const EditorialHome: React.FC<EditorialHomeProps> = ({
             </h2>
             <p className="mt-1 text-xs text-[#718078]">{sortedProducts.length} products</p>
           </div>
-          <label className="flex items-center gap-2 self-start rounded-lg border border-[#DCE4DB] bg-white px-3 py-2 text-xs text-[#718078] sm:self-auto">
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#DCE4DB] bg-white p-2.5">
+          <span className="inline-flex items-center gap-1.5 px-1 text-[11px] font-semibold text-[#718078]">
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+            Filter
+          </span>
+          <label className="flex items-center gap-2 rounded-xl border border-[#DCE4DB] bg-[#F7F8F2] px-3 py-2 text-xs text-[#718078]">
+            <Leaf className="h-3.5 w-3.5 text-[#286B4A]" />
+            <span className="sr-only">Eco-friendly category</span>
+            <select
+              value={selectedCategory}
+              onChange={(event) => onSelectCategory(event.target.value as ProductCategory | 'All')}
+              className="bg-transparent font-medium text-[#26332B] focus:outline-none"
+              aria-label="Filter by eco-friendly product type"
+            >
+              <option value="All">All eco-friendly products</option>
+              {categoryCards.filter((category) => category.name !== 'All').map((category) => (
+                <option key={category.name} value={category.name}>{category.label}</option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            onClick={onToggleVerifiedBusinesses}
+            aria-pressed={verifiedBusinessesOnly}
+            className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
+              verifiedBusinessesOnly
+                ? 'border-amber-300 bg-amber-50 text-amber-800'
+                : 'border-[#DCE4DB] bg-[#F7F8F2] text-[#718078] hover:text-[#26332B]'
+            }`}
+          >
+            Verified businesses
+          </button>
+          <label className="ml-auto flex items-center gap-2 rounded-xl border border-[#DCE4DB] bg-[#F7F8F2] px-3 py-2 text-xs text-[#718078]">
             <ArrowUpDown className="h-3.5 w-3.5" />
             <span>Sort</span>
             <select
@@ -214,6 +262,8 @@ const EditorialHome: React.FC<EditorialHomeProps> = ({
             {sortedProducts.map((product) => {
               const isFavorite = user.favoriteProductIds.includes(product.id);
               const initialProductImage = INITIAL_PRODUCTS.find((initialProduct) => initialProduct.id === product.id)?.image;
+              const brand = activeBrands.find((activeBrand) => activeBrand.id === product.brandId);
+              const { rating, count } = getProductRating(product, productReviews);
               return (
                 <article key={product.id} className="overflow-hidden rounded-2xl border border-[#DCE4DB] bg-white">
                   <div className="relative aspect-square overflow-hidden bg-[#F7F8F2]">
@@ -254,9 +304,10 @@ const EditorialHome: React.FC<EditorialHomeProps> = ({
                   <div className="p-3 sm:p-4">
                     <button
                       onClick={() => onSelectShop(product.brandId)}
-                      className="mb-1 block w-full truncate text-left text-[10px] font-medium text-[#718078] hover:text-[#286B4A]"
+                      className="mb-1 flex w-full items-center gap-1 truncate text-left text-[10px] font-medium text-[#718078] hover:text-[#286B4A]"
                     >
                       {product.brandName}
+                      {brand?.status === 'active' && <VerifiedBadge compact />}
                     </button>
                     <button
                       onClick={() => setActiveProductModal(product)}
@@ -264,6 +315,9 @@ const EditorialHome: React.FC<EditorialHomeProps> = ({
                     >
                       {product.name}
                     </button>
+                    <div className="mt-1.5">
+                      <StarRating rating={rating} count={count} />
+                    </div>
                     <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#DCE4DB] pt-3">
                       <span className="font-heading text-sm font-bold text-[#286B4A]">${product.price.toFixed(2)}</span>
                       <div className="flex items-center gap-1">
@@ -330,9 +384,11 @@ const EditorialHome: React.FC<EditorialHomeProps> = ({
 };
 
 export const MarketplacePage: React.FC = () => {
+  const [verifiedBusinessesOnly, setVerifiedBusinessesOnly] = useState(false);
   const {
     products,
     brands,
+    productReviews,
     selectedCategory,
     setSelectedCategory,
     selectedBrandFilter,
@@ -375,6 +431,7 @@ export const MarketplacePage: React.FC = () => {
 
   const activeBrandCollection = activeBrands.find((brand) => brand.id === brandCollectionId);
   const filteredProducts = products.filter((product) => {
+    if (verifiedBusinessesOnly && brands.find((brand) => brand.id === product.brandId)?.status !== 'active') return false;
     if (brandCollectionId && product.brandId !== brandCollectionId) return false;
     if (selectedBrandFilter !== 'All' && product.brandId !== selectedBrandFilter) return false;
     if (selectedCategory !== 'All' && product.category !== selectedCategory) return false;
@@ -412,6 +469,7 @@ export const MarketplacePage: React.FC = () => {
     setSelectedBrandFilter('All');
     setBrandCollectionId(null);
     setSearchQuery('');
+    setVerifiedBusinessesOnly(false);
   };
 
   return (
@@ -419,9 +477,12 @@ export const MarketplacePage: React.FC = () => {
       activeBrands={activeBrands}
       activeBrandCollection={activeBrandCollection}
       sortedProducts={sortedProducts}
+      productReviews={productReviews}
       selectedCategory={selectedCategory}
+      verifiedBusinessesOnly={verifiedBusinessesOnly}
       categoryCards={categoryCards}
       onSelectCategory={setSelectedCategory}
+      onToggleVerifiedBusinesses={() => setVerifiedBusinessesOnly((current) => !current)}
       onSelectShop={handleSelectShop}
       onResetFilters={resetFilters}
     />

@@ -1,6 +1,7 @@
 import React from 'react';
 import { useApp } from '../../context/AppContext';
 import { X, MapPin, Phone, Clock, Navigation, ShoppingBag, Heart, ExternalLink, Sparkles } from 'lucide-react';
+import { VerifiedBadge } from '../common/VerifiedBadge';
 
 export const ShopDetailModal: React.FC = () => {
   const {
@@ -71,9 +72,12 @@ export const ShopDetailModal: React.FC = () => {
           
           <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between">
             <div className="text-white">
-              <span className="text-[11px] uppercase tracking-wider font-semibold text-[#A8C5A0] bg-black/40 px-2 py-0.5 rounded backdrop-blur-xs">
-                {shop.category}
-              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[11px] uppercase tracking-wider font-semibold text-[#A8C5A0] bg-black/40 px-2 py-0.5 rounded backdrop-blur-xs">
+                  {shop.category}
+                </span>
+                {shop.status === 'active' && <VerifiedBadge />}
+              </div>
               <h2 className="text-xl sm:text-2xl font-bold font-heading mt-1 leading-tight">
                 {shop.name}
               </h2>
@@ -96,7 +100,13 @@ export const ShopDetailModal: React.FC = () => {
         <div className="p-4 sm:p-6 overflow-y-auto space-y-5 flex-1">
           {/* Demo Note */}
           <div className="bg-[#EDF4EB] border border-[#A8C5A0] rounded-xl px-3 py-2 text-xs text-[#286B4A] flex items-center justify-between">
-            <span>Verified Participating Partner · Demonstration Location</span>
+            <span>
+              {shop.status === 'active'
+                ? 'Admin-verified sustainable business · Demonstration Location'
+                : shop.status === 'pending_verification'
+                  ? 'Sustainability verification pending'
+                  : 'Business listing inactive'}
+            </span>
             <span className="font-mono text-[10px] text-[#286B4A]">Phnom Penh, KH</span>
           </div>
 

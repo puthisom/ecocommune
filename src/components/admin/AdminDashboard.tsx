@@ -418,7 +418,11 @@ export const AdminDashboard: React.FC = () => {
                               ? 'bg-amber-100 text-amber-800'
                               : 'bg-red-100 text-red-800'
                           }`}>
-                            {status}
+                            {status === 'active'
+                              ? 'Verified Sustainable'
+                              : status === 'pending_verification'
+                                ? 'Pending Audit'
+                                : 'Deactivated'}
                           </span>
                         </td>
                         <td className="py-3.5 px-4 text-center whitespace-nowrap">
@@ -427,7 +431,7 @@ export const AdminDashboard: React.FC = () => {
                             onChange={(e) => toggleBrandStatus(b.id, e.target.value as any)}
                             className="bg-[#FFFFFF] border border-[#DCE4DB] rounded-lg px-2 py-1 text-xs text-[#26332B] font-medium"
                           >
-                            <option value="active">Active (Approved)</option>
+                            <option value="active">Verified Sustainable</option>
                             <option value="pending_verification">Pending Audit</option>
                             <option value="deactivated">Deactivated</option>
                           </select>

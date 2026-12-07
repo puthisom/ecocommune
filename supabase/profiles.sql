@@ -84,6 +84,80 @@ create policy "Users can update their own account data"
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
 
+create table if not exists public.product_reviews (
+  id uuid primary key default gen_random_uuid(),
+  product_id text not null,
+  customer_id uuid not null references auth.users(id) on delete cascade,
+  customer_name text not null,
+  rating smallint not null check (rating between 1 and 5),
+  comment text not null default '' check (char_length(comment) <= 500),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (product_id, customer_id)
+);
+
+create index if not exists product_reviews_product_created_at_idx
+  on public.product_reviews (product_id, created_at desc);
+
+alter table public.product_reviews enable row level security;
+
+grant select on table public.product_reviews to anon, authenticated;
+grant insert, update, delete on table public.product_reviews to authenticated;
+
+drop policy if exists "Anyone can view product reviews" on public.product_reviews;
+drop policy if exists "Customers can add their own product reviews" on public.product_reviews;
+drop policy if exists "Customers can update their own product reviews" on public.product_reviews;
+drop policy if exists "Customers can delete their own product reviews" on public.product_reviews;
+
+create policy "Anyone can view product reviews"
+  on public.product_reviews for select
+  using (true);
+
+create policy "Customers can add their own product reviews"
+  on public.product_reviews for insert to authenticated
+  with check (
+    auth.uid() = customer_id
+    and exists (
+      select 1
+      from public.profiles
+      where profiles.id = auth.uid()
+        and profiles.role = 'customer'
+    )
+  );
+
+create policy "Customers can update their own product reviews"
+  on public.product_reviews for update to authenticated
+  using (
+    auth.uid() = customer_id
+    and exists (
+      select 1
+      from public.profiles
+      where profiles.id = auth.uid()
+        and profiles.role = 'customer'
+    )
+  )
+  with check (
+    auth.uid() = customer_id
+    and exists (
+      select 1
+      from public.profiles
+      where profiles.id = auth.uid()
+        and profiles.role = 'customer'
+    )
+  );
+
+create policy "Customers can delete their own product reviews"
+  on public.product_reviews for delete to authenticated
+  using (
+    auth.uid() = customer_id
+    and exists (
+      select 1
+      from public.profiles
+      where profiles.id = auth.uid()
+        and profiles.role = 'customer'
+    )
+  );
+
 create or replace function public.get_manageable_orders()
 returns table (order_data jsonb)
 language plpgsql

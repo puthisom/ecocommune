@@ -35,6 +35,16 @@ export interface Product {
   reviewsCount?: number;
 }
 
+export interface ProductReview {
+  id: string;
+  productId: string;
+  customerId: string;
+  customerName: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+}
+
 export interface Brand {
   id: string;
   name: string;

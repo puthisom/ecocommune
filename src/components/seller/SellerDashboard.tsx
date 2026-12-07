@@ -13,6 +13,7 @@ import {
   MapPin, 
   Phone, 
   ShieldCheck, 
+  MessageSquare,
   X,
   Truck,
   TrendingUp,
@@ -20,6 +21,9 @@ import {
   LogOut
 } from 'lucide-react';
 import { OrderStatus, Product, ProductCategory, ShopCategory } from '../../types';
+import { VerifiedBadge } from '../common/VerifiedBadge';
+import { StarRating } from '../common/StarRating';
+import { getProductRating } from '../../lib/productReviews';
 
 export const SellerDashboard: React.FC = () => {
   const {
@@ -27,6 +31,7 @@ export const SellerDashboard: React.FC = () => {
     activeSellerBrandId,
     setActiveSellerBrandId,
     products,
+    productReviews,
     addProduct,
     updateProduct,
     deleteProduct,
@@ -39,7 +44,7 @@ export const SellerDashboard: React.FC = () => {
   } = useApp();
 
   const currentBrand = brands.find((b) => b.id === activeSellerBrandId) || brands[0];
-  const [activeTab, setActiveTab] = useState<'overview' | 'products' | 'orders' | 'profile'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'products' | 'reviews' | 'orders' | 'profile'>('overview');
 
   // Product Add / Edit Modal State
   const [isProductModalOpen, setIsProductModalOpen] = useState(false);
@@ -76,6 +81,10 @@ export const SellerDashboard: React.FC = () => {
 
   // Filter products for this seller
   const sellerProducts = products.filter((p) => p.brandId === currentBrand?.id);
+  const sellerProductIds = new Set(sellerProducts.map((product) => product.id));
+  const sellerReviews = productReviews
+    .filter((review) => sellerProductIds.has(review.productId))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   // Orders for this seller
   const sellerOrders = orders.filter((o) => o.sellerId === currentBrand?.id);
@@ -176,6 +185,7 @@ export const SellerDashboard: React.FC = () => {
             <h1 className="text-lg sm:text-2xl font-bold text-[#26332B] font-heading mt-1 leading-tight break-words">
               {currentBrand?.name}
             </h1>
+            {currentBrand?.status === 'active' && <VerifiedBadge />}
           </div>
         </div>
 
@@ -241,6 +251,18 @@ export const SellerDashboard: React.FC = () => {
         >
           <Package className="w-4 h-4" />
           <span>Products Catalog ({sellerProducts.length})</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('reviews')}
+          className={`flex items-center gap-2 py-2.5 px-4 text-xs sm:text-sm font-semibold rounded-t-lg transition-colors border-b-2 whitespace-nowrap ${
+            activeTab === 'reviews'
+              ? 'border-[#286B4A] text-[#286B4A] bg-[#FFFFFF]'
+              : 'border-transparent text-[#718078] hover:text-[#26332B]'
+          }`}
+        >
+          <MessageSquare className="w-4 h-4" />
+          <span>Customer Reviews ({sellerReviews.length})</span>
         </button>
 
         <button
@@ -395,6 +417,9 @@ export const SellerDashboard: React.FC = () => {
                     <span className="font-bold text-sm text-[#286B4A] tabular-nums block mt-0.5">
                       ${prod.price.toFixed(2)}
                     </span>
+                    <div className="mt-1">
+                      <StarRating {...getProductRating(prod, productReviews)} />
+                    </div>
                     <div className="flex items-center gap-1.5 mt-1 text-[11px]">
                       <span className={`w-2 h-2 rounded-full ${prod.inStock ? 'bg-[#3D8B5A]' : 'bg-[#D9534F]'}`} />
                       <span className="text-[#718078]">{prod.inStock ? 'In Stock' : 'Out of Stock'}</span>
@@ -443,7 +468,47 @@ export const SellerDashboard: React.FC = () => {
         </div>
       )}
 
-      {/* Tab 3: Orders Management */}
+      {/* Tab: Customer Reviews */}
+      {activeTab === 'reviews' && (
+        <section className="space-y-4">
+          <div>
+            <h2 className="text-base font-bold text-[#26332B] font-heading">Customer reviews</h2>
+            <p className="text-xs text-[#718078]">Ratings and feedback for products listed by {currentBrand?.name}</p>
+          </div>
+          {sellerReviews.length ? (
+            <div className="grid gap-3 md:grid-cols-2">
+              {sellerReviews.map((review) => {
+                const product = sellerProducts.find((item) => item.id === review.productId);
+                return (
+                  <article key={review.id} className="rounded-2xl border border-[#DCE4DB] bg-white p-4">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div>
+                        <h3 className="text-sm font-semibold text-[#26332B]">{product?.name || 'Product'}</h3>
+                        <p className="mt-1 text-xs text-[#718078]">By {review.customerName}</p>
+                      </div>
+                      <time className="text-[10px] text-[#718078]" dateTime={review.createdAt}>
+                        {new Date(review.createdAt).toLocaleDateString()}
+                      </time>
+                    </div>
+                    <div className="mt-2">
+                      <StarRating rating={review.rating} />
+                    </div>
+                    {review.comment && (
+                      <p className="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-[#53635A]">{review.comment}</p>
+                    )}
+                  </article>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-dashed border-[#DCE4DB] bg-white p-8 text-center text-xs text-[#718078]">
+              No customer reviews for your products yet.
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* Tab: Orders Management */}
       {activeTab === 'orders' && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">

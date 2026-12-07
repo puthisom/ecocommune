@@ -1,6 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useApp } from '../../context/AppContext';
-import { X, Heart, Plus, Minus, ShoppingBag, CheckCircle, ShieldCheck, Store, MapPin } from 'lucide-react';
+import { X, Heart, Plus, Minus, ShoppingBag, ShieldCheck, Store, MapPin, Star, Send, Edit2, Trash2 } from 'lucide-react';
+import { VerifiedBadge } from '../common/VerifiedBadge';
+import { StarRating } from '../common/StarRating';
+import { getProductRating } from '../../lib/productReviews';
 
 export const ProductDetailModal: React.FC = () => {
   const {
@@ -12,16 +15,45 @@ export const ProductDetailModal: React.FC = () => {
     setBrandCollectionId,
     setCustomerTab,
     setViewRole,
-    brands
+    brands,
+    productReviews,
+    canWriteProductReviews,
+    saveProductReview,
+    deleteProductReview,
+    authSession,
+    openLoginPage
   } = useApp();
 
   const [quantity, setQuantity] = useState(1);
-
-  if (!activeProductModal) return null;
-
+  const [selectedRating, setSelectedRating] = useState(0);
+  const [reviewComment, setReviewComment] = useState('');
+  const [isSavingReview, setIsSavingReview] = useState(false);
+  const [deletingReviewId, setDeletingReviewId] = useState<string | null>(null);
+  const reviewFormRef = useRef<HTMLFormElement>(null);
   const product = activeProductModal;
+  const currentCustomerReview = product
+    ? productReviews.find(
+        (review) =>
+          review.productId === product.id &&
+          (review.customerId === authSession.userId ||
+            review.customerId.trim().toLowerCase() === authSession.email.trim().toLowerCase())
+      )
+    : undefined;
+
+  useEffect(() => {
+    setSelectedRating(currentCustomerReview?.rating || 0);
+    setReviewComment(currentCustomerReview?.comment || '');
+  }, [product?.id, currentCustomerReview?.id]);
+
+  if (!product) return null;
+
   const isFavorite = user.favoriteProductIds.includes(product.id);
   const brand = brands.find((b) => b.id === product.brandId);
+  const customerReviews = productReviews
+    .filter((review) => review.productId === product.id)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const canReview = canWriteProductReviews;
+  const productRating = getProductRating(product, productReviews);
 
   const handleBrandClick = () => {
     setActiveProductModal(null);
@@ -110,6 +142,7 @@ export const ProductDetailModal: React.FC = () => {
                     <MapPin className="w-3 h-3 text-[#286B4A]" />
                     <span>{brand?.district || 'Phnom Penh'}</span>
                   </p>
+                  {brand?.status === 'active' && <VerifiedBadge compact />}
                 </div>
               </div>
               <button
@@ -138,6 +171,145 @@ export const ProductDetailModal: React.FC = () => {
                 {product.sustainabilityNote}
               </p>
             </div>
+
+            <section className="mb-4 space-y-3 border-t border-[#DCE4DB] pt-4">
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="text-sm font-bold text-[#26332B]">Customer reviews</h3>
+                <StarRating rating={productRating.rating} count={productRating.count} />
+              </div>
+
+              {canReview ? (
+                <form
+                  ref={reviewFormRef}
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    setIsSavingReview(true);
+                    void saveProductReview({
+                      productId: product.id,
+                      rating: selectedRating,
+                      comment: reviewComment
+                    }).finally(() => setIsSavingReview(false));
+                  }}
+                  className="space-y-2 rounded-xl border border-[#DCE4DB] bg-[#F7F8F2] p-3"
+                >
+                  <p className="text-[11px] font-semibold text-[#26332B]">
+                    {currentCustomerReview ? 'Update your rating' : 'Rate this product'}
+                  </p>
+                  <div className="flex items-center gap-1" role="group" aria-label="Select a star rating">
+                    {Array.from({ length: 5 }, (_, index) => {
+                      const rating = index + 1;
+                      return (
+                        <button
+                          key={rating}
+                          type="button"
+                          onClick={() => setSelectedRating(rating)}
+                          aria-label={`${rating} ${rating === 1 ? 'star' : 'stars'}`}
+                          aria-pressed={selectedRating === rating}
+                          className="rounded p-1 text-[#E6B84A] hover:bg-amber-100"
+                        >
+                          <Star className={`h-5 w-5 ${rating <= selectedRating ? 'fill-current' : ''}`} />
+                        </button>
+                      );
+                    })}
+                    <span className="ml-1 text-[11px] text-[#718078]">
+                      {selectedRating ? `${selectedRating} out of 5` : 'Choose a rating'}
+                    </span>
+                  </div>
+                  <textarea
+                    value={reviewComment}
+                    onChange={(event) => setReviewComment(event.target.value)}
+                    maxLength={500}
+                    rows={2}
+                    placeholder="Share a few thoughts (optional)"
+                    className="w-full resize-y rounded-lg border border-[#DCE4DB] bg-white px-3 py-2 text-xs text-[#26332B] outline-none focus:border-[#286B4A]"
+                  />
+                  <button
+                    type="submit"
+                    disabled={selectedRating === 0 || isSavingReview}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#286B4A] px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1F543A] disabled:cursor-not-allowed disabled:bg-[#A8C5A0]"
+                  >
+                    <Send className="h-3.5 w-3.5" />
+                    {isSavingReview ? 'Saving...' : currentCustomerReview ? 'Update review' : 'Submit review'}
+                  </button>
+                </form>
+              ) : (
+                <p className="rounded-xl bg-[#F7F8F2] p-3 text-[11px] text-[#718078]">
+                  {!authSession.isAuthenticated
+                    ? 'Customer accounts can submit a product rating.'
+                    : authSession.role !== 'customer'
+                      ? 'Only customer accounts can submit a product rating.'
+                      : 'Connect a Supabase customer account to save reviews to the database.'}
+                  {!authSession.isAuthenticated && (
+                    <button
+                      type="button"
+                      onClick={openLoginPage}
+                      className="ml-1 font-semibold text-[#286B4A] hover:underline"
+                    >
+                      Sign in
+                    </button>
+                  )}
+                </p>
+              )}
+
+              {customerReviews.length ? (
+                <div className="space-y-2">
+                  {customerReviews.map((review) => (
+                    <article key={review.id} className="rounded-xl border border-[#DCE4DB] bg-white p-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs font-semibold text-[#26332B]">{review.customerName}</span>
+                        <div className="flex items-center gap-2">
+                          <time className="text-[10px] text-[#718078]" dateTime={review.createdAt}>
+                            {new Date(review.createdAt).toLocaleDateString()}
+                          </time>
+                          {canReview &&
+                            (review.customerId === authSession.userId ||
+                              review.customerId.trim().toLowerCase() === authSession.email.trim().toLowerCase()) && (
+                              <div className="flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  title="Edit your review"
+                                  aria-label="Edit your review"
+                                  onClick={() => {
+                                    setSelectedRating(review.rating);
+                                    setReviewComment(review.comment);
+                                    reviewFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                  }}
+                                  className="rounded-md p-1 text-[#286B4A] hover:bg-[#EDF4EB]"
+                                >
+                                  <Edit2 className="h-3.5 w-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  title="Delete your review"
+                                  aria-label="Delete your review"
+                                  disabled={deletingReviewId === review.id}
+                                  onClick={() => {
+                                    if (!window.confirm('Delete your review?')) return;
+                                    setDeletingReviewId(review.id);
+                                    void deleteProductReview(review.id)
+                                      .finally(() => setDeletingReviewId(null));
+                                  }}
+                                  className="rounded-md p-1 text-[#D9534F] hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              </div>
+                            )}
+                        </div>
+                      </div>
+                      <div className="mt-1">
+                        <StarRating rating={review.rating} />
+                      </div>
+                      {review.comment && (
+                        <p className="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-[#53635A]">{review.comment}</p>
+                      )}
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-[11px] text-[#718078]">No customer reviews yet. Be the first to rate this product.</p>
+              )}
+            </section>
           </div>
 
           {/* Action Row */}

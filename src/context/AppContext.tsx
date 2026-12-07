@@ -14,6 +14,7 @@ import {
   CustomerTab, 
   ProfileSubTab,
   ProductCategory,
+  ProductReview,
   AuthSession
 } from '../types';
 import { 
@@ -67,6 +68,26 @@ interface SupabaseCustomerAccountData {
 interface SupabaseManagedOrderRecord {
   order_data: unknown;
 }
+
+interface SupabaseProductReviewRecord {
+  id: string;
+  product_id: string;
+  customer_id: string;
+  customer_name: string;
+  rating: number;
+  comment: string;
+  created_at: string;
+}
+
+const toProductReview = (record: SupabaseProductReviewRecord): ProductReview => ({
+  id: record.id,
+  productId: record.product_id,
+  customerId: record.customer_id,
+  customerName: record.customer_name,
+  rating: record.rating,
+  comment: record.comment,
+  createdAt: record.created_at
+});
 
 const PRODUCT_IMAGE_VERSION_KEY = 'ecocommune_product_image_version';
 const PRODUCT_IMAGE_VERSION = 'pexels-1';
@@ -129,6 +150,15 @@ const loadProducts = (): Product[] => {
     return updatedProducts;
   } catch {
     return INITIAL_PRODUCTS;
+  }
+};
+
+const loadStoredProductReviews = (): ProductReview[] => {
+  try {
+    const saved = localStorage.getItem('ecocommune_product_reviews');
+    return saved ? JSON.parse(saved) as ProductReview[] : [];
+  } catch {
+    return [];
   }
 };
 
@@ -305,6 +335,7 @@ interface AppContextType {
 
   // Data Collections
   products: Product[];
+  productReviews: ProductReview[];
   brands: Brand[];
   orders: Order[];
   myOrders: Order[];
@@ -318,6 +349,9 @@ interface AppContextType {
   // Actions
   toggleFavoriteProduct: (productId: string) => void;
   toggleFavoriteBrand: (brandId: string) => void;
+  canWriteProductReviews: boolean;
+  saveProductReview: (review: Pick<ProductReview, 'productId' | 'rating' | 'comment'>) => Promise<void>;
+  deleteProductReview: (reviewId: string) => Promise<void>;
   redeemReward: (rewardId: string) => { success: boolean; message: string };
   updateUserProfile: (
     updates: Partial<UserProfile>,
@@ -407,6 +441,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
   // Entities stored in localStorage
   const [products, setProducts] = useState<Product[]>(loadProducts);
+  const [productReviews, setProductReviews] = useState<ProductReview[]>(loadStoredProductReviews);
 
   const [brands, setBrands] = useState<Brand[]>(() => {
     try {
@@ -853,6 +888,91 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     setToasts((prev) => prev.filter((t) => t.id !== id));
   };
 
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) return;
+
+    const client = supabase;
+    let isCurrent = true;
+
+    const loadProductReviews = async () => {
+      try {
+        const legacyReviews = loadStoredProductReviews();
+        const accountEmail = authSession.email.trim().toLowerCase();
+        const accountId = authSession.userId;
+        const ownLegacyReviews = authSession.isAuthenticated &&
+          authSession.role === 'customer' &&
+          accountId
+          ? legacyReviews.filter((review) =>
+              review.customerId === accountId ||
+              review.customerId.trim().toLowerCase() === accountEmail
+            )
+          : [];
+
+        if (accountId && ownLegacyReviews.length) {
+          const { error: migrationError } = await client
+            .from('product_reviews')
+            .upsert(
+              ownLegacyReviews.map((review) => ({
+                product_id: review.productId,
+                customer_id: accountId,
+                customer_name: review.customerName || authSession.displayName,
+                rating: review.rating,
+                comment: review.comment
+              })),
+              { onConflict: 'product_id,customer_id' }
+            );
+
+          if (migrationError) {
+            showToast(`Your saved review could not be migrated to Supabase: ${migrationError.message}. Run the latest supabase/profiles.sql script.`, 'error');
+          } else {
+            const migratedIds = new Set(ownLegacyReviews.map((review) => review.id));
+            const remainingReviews = legacyReviews.filter((review) => !migratedIds.has(review.id));
+            try {
+              localStorage.setItem('ecocommune_product_reviews', JSON.stringify(remainingReviews));
+            } catch {
+              showToast('The migrated review is saved, but its old browser copy could not be cleared.', 'error');
+            }
+          }
+        }
+
+        const { data, error } = await client
+          .from('product_reviews')
+          .select('id, product_id, customer_id, customer_name, rating, comment, created_at')
+          .order('created_at', { ascending: false });
+
+        if (!isCurrent) return;
+        if (error) {
+          showToast(`Product reviews could not be loaded from Supabase: ${error.message}. Run the latest supabase/profiles.sql script.`, 'error');
+          return;
+        }
+
+        const remoteReviews = (data || []).map((review) =>
+          toProductReview(review as SupabaseProductReviewRecord)
+        );
+        const remainingLegacyReviews = loadStoredProductReviews();
+        const reviewsByAuthorAndProduct = new Map<string, ProductReview>();
+        [...remainingLegacyReviews, ...remoteReviews].forEach((review) => {
+          reviewsByAuthorAndProduct.set(`${review.productId}:${review.customerId}`, review);
+        });
+        setProductReviews([...reviewsByAuthorAndProduct.values()]);
+      } catch (error) {
+        if (!isCurrent) return;
+        const message = error instanceof Error ? error.message : 'Unexpected Supabase error.';
+        showToast(`Product reviews could not be loaded from Supabase: ${message}`, 'error');
+      }
+    };
+
+    void loadProductReviews();
+    return () => {
+      isCurrent = false;
+    };
+  }, [
+    authSession.email,
+    authSession.isAuthenticated,
+    authSession.role,
+    authSession.userId
+  ]);
+
   // Cart calculations
   const cartSubtotal = cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
   const deliveryFee = cart.length === 0 ? 0 : cartSubtotal >= 25 ? 0 : 1.50;
@@ -1287,6 +1407,130 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     showToast('New sustainable product listed!', 'success');
   };
 
+  const saveProductReview = async ({ productId, rating, comment }: Pick<ProductReview, 'productId' | 'rating' | 'comment'>) => {
+    if (!authSession.isAuthenticated || authSession.role !== 'customer' || !authSession.userId) {
+      showToast('Sign in with a Supabase customer account to leave a review.', 'error');
+      return;
+    }
+
+    if (!isSupabaseConfigured || !supabase) {
+      showToast('Product reviews require a configured Supabase database.', 'error');
+      return;
+    }
+
+    if (!products.some((product) => product.id === productId) || !Number.isInteger(rating) || rating < 1 || rating > 5) {
+      showToast('Choose a valid product rating before submitting.', 'error');
+      return;
+    }
+
+    const client = supabase;
+    const customerId = authSession.userId;
+    const accountEmail = authSession.email.trim().toLowerCase();
+    const existingReview = productReviews.find(
+      (review) =>
+        review.productId === productId &&
+        (review.customerId === customerId || review.customerId.trim().toLowerCase() === accountEmail)
+    );
+
+    try {
+      const { data, error } = await client
+        .from('product_reviews')
+        .upsert({
+          product_id: productId,
+          customer_id: customerId,
+          customer_name: user.name || authSession.displayName,
+          rating,
+          comment: comment.trim(),
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'product_id,customer_id' })
+        .select('id, product_id, customer_id, customer_name, rating, comment, created_at')
+        .single();
+
+      if (error || !data) {
+        showToast(`Your review could not be saved to Supabase: ${error?.message || 'No saved review was returned.'} Run the latest supabase/profiles.sql script.`, 'error');
+        return;
+      }
+
+      const savedReview = toProductReview(data as SupabaseProductReviewRecord);
+      setProductReviews((previous) => [
+        ...previous.filter((review) =>
+          !(review.productId === productId &&
+            (review.customerId === customerId || review.customerId.trim().toLowerCase() === accountEmail))
+        ),
+        savedReview
+      ]);
+
+      const remainingLegacyReviews = loadStoredProductReviews().filter((review) =>
+        !(review.productId === productId &&
+          review.customerId.trim().toLowerCase() === accountEmail)
+      );
+      try {
+        localStorage.setItem('ecocommune_product_reviews', JSON.stringify(remainingLegacyReviews));
+      } catch {
+        showToast('Your review is saved to Supabase, but an older browser copy could not be cleared.', 'error');
+      }
+
+      showToast(existingReview ? 'Your review has been updated.' : 'Thanks for sharing your review!', 'success');
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unexpected Supabase error.';
+      showToast(`Your review could not be saved to Supabase: ${message}`, 'error');
+    }
+  };
+
+  const deleteProductReview = async (reviewId: string) => {
+    if (!authSession.isAuthenticated || authSession.role !== 'customer' || !authSession.userId) {
+      showToast('Sign in with a Supabase customer account to delete a review.', 'error');
+      return;
+    }
+
+    if (!isSupabaseConfigured || !supabase) {
+      showToast('Product reviews require a configured Supabase database.', 'error');
+      return;
+    }
+
+    const review = productReviews.find((item) => item.id === reviewId);
+    if (!review || (review.customerId !== authSession.userId &&
+      review.customerId.trim().toLowerCase() !== authSession.email.trim().toLowerCase())) {
+      showToast('You can only delete your own review.', 'error');
+      return;
+    }
+
+    try {
+      const accountEmail = authSession.email.trim().toLowerCase();
+      const { data, error } = await supabase
+        .from('product_reviews')
+        .delete()
+        .eq('product_id', review.productId)
+        .eq('customer_id', authSession.userId)
+        .select('id')
+        .maybeSingle();
+
+      if (error || !data) {
+        showToast(`Your review could not be deleted from Supabase: ${error?.message || 'Review not found.'}`, 'error');
+        return;
+      }
+
+      setProductReviews((previous) => previous.filter((item) =>
+        !(item.productId === review.productId &&
+          (item.customerId === authSession.userId ||
+            item.customerId.trim().toLowerCase() === accountEmail))
+      ));
+      const remainingLegacyReviews = loadStoredProductReviews().filter((item) =>
+        !(item.productId === review.productId &&
+          item.customerId.trim().toLowerCase() === accountEmail)
+      );
+      try {
+        localStorage.setItem('ecocommune_product_reviews', JSON.stringify(remainingLegacyReviews));
+      } catch {
+        showToast('Your review was deleted from Supabase, but an older browser copy could not be cleared.', 'error');
+      }
+      showToast('Your review was deleted.', 'success');
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unexpected Supabase error.';
+      showToast(`Your review could not be deleted from Supabase: ${message}`, 'error');
+    }
+  };
+
   const updateProduct = (id: string, updates: Partial<Product>) => {
     setProducts((prev) =>
       prev.map((p) => (p.id === id ? { ...p, ...updates } : p))
@@ -1636,6 +1880,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const resetDemoData = () => {
     const isDemoAccount = activeAccountId === DEMO_ACCOUNT_ID;
     localStorage.removeItem('ecocommune_products');
+    localStorage.removeItem('ecocommune_product_reviews');
     localStorage.removeItem('ecocommune_brands');
     localStorage.removeItem('ecocommune_orders');
     localStorage.removeItem('ecocommune_rewards');
@@ -1766,6 +2011,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         cartItemCount,
         placeOrder,
         products,
+        productReviews,
         brands,
         orders,
         myOrders,
@@ -1777,6 +2023,15 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         setCommissionRate,
         toggleFavoriteProduct,
         toggleFavoriteBrand,
+        canWriteProductReviews: Boolean(
+          isSupabaseConfigured &&
+          supabase &&
+          authSession.isAuthenticated &&
+          authSession.role === 'customer' &&
+          authSession.userId
+        ),
+        saveProductReview,
+        deleteProductReview,
         redeemReward,
         updateUserProfile,
         addAddress,
