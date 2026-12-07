@@ -78,27 +78,6 @@ const EditorialHome: React.FC<EditorialHomeProps> = ({
 
   return (
     <div className="container mx-auto max-w-7xl px-4 pb-4 sm:px-6 sm:pb-8 lg:px-8 lg:pb-14">
-      <div className="flex items-center gap-3 border-b border-[#DCE4DB] py-3">
-        <nav aria-label="Shop categories" className="hide-scrollbar flex min-w-0 flex-1 items-center gap-5 overflow-x-auto text-sm">
-          {categoryCards.map((category) => (
-            <button
-              key={category.name}
-              onClick={() => {
-                onSelectCategory(category.name);
-                scrollToProducts();
-              }}
-              className={`shrink-0 border-b-2 py-2 font-medium transition-colors ${
-                selectedCategory === category.name
-                  ? 'border-[#286B4A] text-[#286B4A]'
-                  : 'border-transparent text-[#718078] hover:text-[#26332B]'
-              }`}
-            >
-              {category.name === 'All' ? 'Discover' : category.label}
-            </button>
-          ))}
-        </nav>
-      </div>
-
       <section className="relative isolate mt-4 flex min-h-[370px] items-end overflow-hidden rounded-[1.75rem] bg-[#26332B] sm:min-h-[450px] lg:min-h-[520px]">
         <img
           src={heroImage}
