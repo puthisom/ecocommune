@@ -4,7 +4,6 @@ import {
   ArrowRight,
   ArrowUpDown,
   Heart,
-  Layers,
   Leaf,
   MapPin,
   RefreshCw,
@@ -408,12 +407,6 @@ export const MarketplacePage: React.FC = () => {
       label: 'Reusable',
       icon: <RefreshCw className="h-5 w-5" />,
       count: products.filter((product) => product.category === 'Reusable Products').length
-    },
-    {
-      name: 'Refill Products',
-      label: 'Refill',
-      icon: <Layers className="h-5 w-5" />,
-      count: products.filter((product) => product.category === 'Refill Products').length
     },
     {
       name: 'Recycled Products',
