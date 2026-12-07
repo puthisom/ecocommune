@@ -116,6 +116,28 @@ export const INITIAL_BRANDS: Brand[] = [
     status: 'active'
   },
   {
+    id: 'brand-dorsu-cambodia',
+    name: 'Dorsu Cambodia',
+    logo: '👕',
+    logoImage: '/assets/dorsu-logo.png',
+    image: '',
+    category: 'Sustainable Lifestyle Stores',
+    shortDescription: 'Locally owned Cambodian clothing made with care for people and the environment.',
+    fullDescription: 'Dorsu Cambodia creates locally made clothing with a focus on thoughtful production and reducing environmental impact.',
+    address: '33 Street 240, Daun Penh, Phnom Penh 12000',
+    district: 'Daun Penh',
+    phone: '+855 15 964 115',
+    openingHours: 'Check Google Maps',
+    coordinates: {
+      lat: 11.5604248,
+      lng: 104.929002,
+      x: 67,
+      y: 33
+    },
+    featured: true,
+    status: 'active'
+  },
+  {
     id: 'brand-zero-waste-center-phnom-penh',
     name: 'Zero Waste Center- Phnom Penh',
     logo: '♻️',
