@@ -146,7 +146,13 @@ const EditorialHome: React.FC<EditorialHomeProps> = ({
               onClick={() => setActiveShopModal(brand)}
               className="flex min-w-[145px] items-center gap-3 rounded-2xl border border-[#DCE4DB] bg-white px-4 py-3 text-left transition-all hover:-translate-y-0.5 hover:border-[#A8C5A0] hover:shadow-sm sm:min-w-[190px]"
             >
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EDF4EB] text-2xl">{brand.logo}</span>
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EDF4EB] p-1 text-2xl">
+                {brand.logoImage ? (
+                  <img src={brand.logoImage} alt={`${brand.name} logo`} className="h-full w-full object-contain" />
+                ) : (
+                  brand.logo
+                )}
+              </span>
               <span className="min-w-0">
                 <span className="flex items-center gap-1">
                   <span className="block truncate text-xs font-bold text-[#26332B]">{brand.name}</span>

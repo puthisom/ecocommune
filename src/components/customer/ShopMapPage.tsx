@@ -55,7 +55,13 @@ const ShopMarker: React.FC<ShopMarkerProps> = ({
         <Popup className="shop-popup">
           <div className="p-1 space-y-2 text-[#26332B] font-sans">
             <div className="flex items-start gap-2">
-              <span className="text-lg leading-none">{shop.logo}</span>
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-white p-0.5 text-lg leading-none">
+                {shop.logoImage ? (
+                  <img src={shop.logoImage} alt={`${shop.name} logo`} className="h-full w-full object-contain" />
+                ) : (
+                  shop.logo
+                )}
+              </span>
               <div>
                 <p className="font-bold text-xs text-[#26332B] leading-snug">{shop.name}</p>
                 <p className="text-[11px] text-[#286B4A] font-medium">{shop.category}</p>
@@ -325,7 +331,11 @@ export const ShopMapPage: React.FC = () => {
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="w-12 h-12 rounded-xl bg-[#EDF4EB] text-2xl flex items-center justify-center border border-[#DCE4DB] shrink-0">
-                    {currentShop.logo}
+                    {currentShop.logoImage ? (
+                      <img src={currentShop.logoImage} alt={`${currentShop.name} logo`} className="h-full w-full rounded-xl object-contain p-1" />
+                    ) : (
+                      currentShop.logo
+                    )}
                   </div>
                   <div>
                     <span className="text-[10px] font-semibold text-[#286B4A] bg-[#EDF4EB] px-2 py-0.5 rounded uppercase">
@@ -413,7 +423,11 @@ export const ShopMapPage: React.FC = () => {
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-10 h-10 rounded-lg bg-[#F7F8F2] text-xl flex items-center justify-center border border-[#DCE4DB] shrink-0">
-                        {shop.logo}
+                        {shop.logoImage ? (
+                          <img src={shop.logoImage} alt={`${shop.name} logo`} className="h-full w-full rounded-lg object-contain p-1" />
+                        ) : (
+                          shop.logo
+                        )}
                       </div>
                       <div className="min-w-0">
                         <h4 className="text-xs font-bold text-[#26332B] truncate font-heading">

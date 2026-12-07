@@ -63,6 +63,10 @@ export const ShopDetailModal: React.FC = () => {
                 (e.target as HTMLImageElement).src = '/src/assets/images/shop_refill_corner_1794475239956.jpg';
               }}
             />
+          ) : shop.logoImage ? (
+            <div className="w-full h-full flex items-center justify-center bg-white p-8">
+              <img src={shop.logoImage} alt={`${shop.name} logo`} className="max-h-full max-w-full object-contain" />
+            </div>
           ) : (
             <div className="w-full h-full flex items-center justify-center text-7xl text-[#286B4A]">
               {shop.logo}

@@ -49,6 +49,7 @@ export interface Brand {
   id: string;
   name: string;
   logo: string;
+  logoImage?: string;
   image: string;
   category: ShopCategory;
   shortDescription: string;

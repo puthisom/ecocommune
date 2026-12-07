@@ -94,6 +94,28 @@ export const INITIAL_BRANDS: Brand[] = [
     status: 'active'
   },
   {
+    id: 'brand-fairweave',
+    name: 'Fairweave',
+    logo: '🧵',
+    logoImage: '/assets/fairweave-logo.png',
+    image: '',
+    category: 'Sustainable Lifestyle Stores',
+    shortDescription: 'Handmade goods and gifts crafted with care in Phnom Penh.',
+    fullDescription: 'Fairweave celebrates handmade craftsmanship and community with goods created with care.',
+    address: 'Street 240, Daun Penh, Phnom Penh 12000',
+    district: 'Daun Penh',
+    phone: '+855 89 296 168',
+    openingHours: 'Check Google Maps',
+    coordinates: {
+      lat: 11.5604467,
+      lng: 104.9290777,
+      x: 68,
+      y: 34
+    },
+    featured: true,
+    status: 'active'
+  },
+  {
     id: 'brand-zero-waste-center-phnom-penh',
     name: 'Zero Waste Center- Phnom Penh',
     logo: '♻️',
