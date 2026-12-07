@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useApp } from '../../context/AppContext';
-import { ShoppingBag, MapPin, User, Search, Store, Shield, Sparkles, X, LogIn, LogOut } from 'lucide-react';
+import { ShoppingBag, MapPin, User, Store, Sparkles, LogIn, LogOut } from 'lucide-react';
 import { CustomerTab } from '../../types';
 
 export const Header: React.FC = () => {
@@ -13,16 +13,12 @@ export const Header: React.FC = () => {
     cartItemCount,
     setIsCartOpen,
     user,
-    searchQuery,
-    setSearchQuery,
     setBrandCollectionId,
     setSelectedCategory,
     authSession,
     logout,
     openLoginPage
   } = useApp();
-
-  const [showSearchInput, setShowSearchInput] = useState(false);
 
   const handleNavClick = (tab: CustomerTab) => {
     setViewRole('customer');
@@ -40,9 +36,7 @@ export const Header: React.FC = () => {
             setSelectedCategory('All');
             handleNavClick('marketplace');
           }}
-          className={`group flex min-w-0 flex-1 items-center gap-2.5 text-left focus:outline-none sm:gap-3 lg:flex-initial max-sm:absolute max-sm:left-1/2 max-sm:top-1/2 max-sm:w-max max-sm:-translate-x-1/2 max-sm:-translate-y-1/2 max-sm:justify-center max-[359px]:gap-1.5 ${
-            showSearchInput ? 'max-sm:invisible' : ''
-          }`}
+          className="group flex min-w-0 flex-1 items-center gap-2.5 text-left focus:outline-none sm:gap-3 lg:flex-initial max-sm:absolute max-sm:left-1/2 max-sm:top-1/2 max-sm:w-max max-sm:-translate-x-1/2 max-sm:-translate-y-1/2 max-sm:justify-center max-[359px]:gap-1.5"
         >
           <img
             src="/assets/aistudio/Minimalist_Eco_Leaf_Monogram_9945f68d.png"
@@ -110,83 +104,8 @@ export const Header: React.FC = () => {
           </div>
         )}
 
-        {/* Right: Search, Role Switcher, Cart, Profile */}
+        {/* Right: Cart, Profile */}
         <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3 sm:ml-0">
-          {/* Quick Search Bar / Toggle */}
-          {showSearchInput ? (
-            <div className="flex items-center rounded-lg border border-[#DCE4DB] bg-[#F7F8F2] px-2.5 py-1 text-sm max-sm:absolute max-sm:left-2.5 max-sm:top-1/2 max-sm:-translate-y-1/2">
-              <Search className="w-4 h-4 text-[#718078] mr-2 shrink-0" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search products or shops..."
-                className="bg-transparent text-xs sm:text-sm focus:outline-none w-32 sm:w-48 text-[#26332B]"
-                autoFocus
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    setViewRole('customer');
-                    setCustomerTab('marketplace');
-                  }
-                }}
-              />
-              <button
-                onClick={() => {
-                  setShowSearchInput(false);
-                  setSearchQuery('');
-                }}
-                className="text-[#718078] hover:text-[#26332B] p-0.5"
-                title="Clear"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          ) : (
-            <button
-              onClick={() => setShowSearchInput(true)}
-              className="rounded-lg p-2 text-[#718078] transition-colors hover:bg-[#F7F8F2] hover:text-[#286B4A] max-sm:absolute max-sm:left-2.5 max-sm:top-1/2 max-sm:-translate-y-1/2"
-              title="Search"
-            >
-              <Search className="w-5 h-5" />
-            </button>
-          )}
-
-          {/* Role Switcher (Customer / Seller / Admin) */}
-          <div className="hidden sm:flex items-center bg-[#F7F8F2] p-1 rounded-lg border border-[#DCE4DB] text-xs font-medium">
-            <button
-              onClick={() => setViewRole('customer')}
-              className={`px-2.5 py-1 rounded transition-colors whitespace-nowrap ${
-                viewRole === 'customer'
-                  ? 'bg-[#286B4A] text-white shadow-xs'
-                  : 'text-[#718078] hover:text-[#26332B]'
-              }`}
-            >
-              Customer
-            </button>
-            <button
-              onClick={() => setViewRole('seller')}
-              className={`px-2.5 py-1 rounded transition-colors flex items-center gap-1 whitespace-nowrap ${
-                viewRole === 'seller'
-                  ? 'bg-[#286B4A] text-white shadow-xs'
-                  : 'text-[#718078] hover:text-[#26332B]'
-              }`}
-            >
-              <Store className="w-3 h-3" />
-              Seller
-            </button>
-            <button
-              onClick={() => setViewRole('admin')}
-              className={`px-2.5 py-1 rounded transition-colors flex items-center gap-1 whitespace-nowrap ${
-                viewRole === 'admin'
-                  ? 'bg-[#286B4A] text-white shadow-xs'
-                  : 'text-[#718078] hover:text-[#26332B]'
-              }`}
-            >
-              <Shield className="w-3 h-3" />
-              Admin
-            </button>
-          </div>
-
           {/* Cart Trigger */}
           <button
             onClick={() => setIsCartOpen(true)}
@@ -251,41 +170,6 @@ export const Header: React.FC = () => {
         </div>
       </div>
 
-      {/* Mobile Role Bar */}
-      <div className="border-t border-[#DCE4DB] bg-[#F7F8F2] px-3 py-2 text-xs sm:hidden">
-        <div className="mx-auto flex max-w-sm items-center justify-between gap-3">
-          <span className="shrink-0 text-[10px] font-bold uppercase tracking-[0.16em] text-[#718078]">Mode</span>
-          <div role="group" aria-label="View mode" className="grid flex-1 grid-cols-3 gap-1 rounded-xl border border-[#DCE4DB] bg-white p-1">
-            <button
-              onClick={() => setViewRole('customer')}
-              aria-pressed={viewRole === 'customer'}
-              className={`min-h-9 rounded-lg px-2 py-1 text-[11px] font-semibold transition-colors ${
-                viewRole === 'customer' ? 'bg-[#286B4A] text-white shadow-sm' : 'text-[#718078] hover:bg-[#EDF4EB]'
-              }`}
-            >
-              Customer
-            </button>
-            <button
-              onClick={() => setViewRole('seller')}
-              aria-pressed={viewRole === 'seller'}
-              className={`min-h-9 rounded-lg px-2 py-1 text-[11px] font-semibold transition-colors ${
-                viewRole === 'seller' ? 'bg-[#286B4A] text-white shadow-sm' : 'text-[#718078] hover:bg-[#EDF4EB]'
-              }`}
-            >
-              Seller
-            </button>
-            <button
-              onClick={() => setViewRole('admin')}
-              aria-pressed={viewRole === 'admin'}
-              className={`min-h-9 rounded-lg px-2 py-1 text-[11px] font-semibold transition-colors ${
-                viewRole === 'admin' ? 'bg-[#286B4A] text-white shadow-sm' : 'text-[#718078] hover:bg-[#EDF4EB]'
-              }`}
-            >
-              Admin
-            </button>
-          </div>
-        </div>
-      </div>
     </header>
   );
 };
