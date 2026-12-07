@@ -160,6 +160,28 @@ export const INITIAL_BRANDS: Brand[] = [
     status: 'active'
   },
   {
+    id: 'brand-smateria',
+    name: 'Smateria',
+    logo: '👜',
+    logoImage: '/assets/smateria-logo.png',
+    image: '',
+    category: 'Sustainable Lifestyle Stores',
+    shortDescription: 'Locally designed bags and accessories in Phnom Penh.',
+    fullDescription: 'Smateria is a Phnom Penh bag and accessories shop located on Street 57.',
+    address: 'No. 8Eo, Street 57, Boeung Keng Kang 1, Phnom Penh 12301',
+    district: 'Boeung Keng Kang 1',
+    phone: '+855 12 371 763',
+    openingHours: 'Check Google Maps',
+    coordinates: {
+      lat: 11.5551292,
+      lng: 104.9248301,
+      x: 49,
+      y: 45
+    },
+    featured: true,
+    status: 'active'
+  },
+  {
     id: 'brand-zero-waste-center-phnom-penh',
     name: 'Zero Waste Center- Phnom Penh',
     logo: '♻️',
