@@ -138,6 +138,28 @@ export const INITIAL_BRANDS: Brand[] = [
     status: 'active'
   },
   {
+    id: 'brand-green-store-240',
+    name: 'The Green Store 240',
+    logo: '🌿',
+    logoImage: '/assets/green-store-240-logo.png',
+    image: '',
+    category: 'Sustainable Lifestyle Stores',
+    shortDescription: 'Sustainable shopping on Street 240 in Phnom Penh.',
+    fullDescription: 'The Green Store 240 is a local shop located on Street 240 in Phnom Penh.',
+    address: '49 Street 240, Daun Penh, Phnom Penh',
+    district: 'Daun Penh',
+    phone: 'Not listed',
+    openingHours: 'Check Google Maps',
+    coordinates: {
+      lat: 11.5601137,
+      lng: 104.9283806,
+      x: 65,
+      y: 31
+    },
+    featured: true,
+    status: 'active'
+  },
+  {
     id: 'brand-zero-waste-center-phnom-penh',
     name: 'Zero Waste Center- Phnom Penh',
     logo: '♻️',
