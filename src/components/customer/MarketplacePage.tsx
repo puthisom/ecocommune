@@ -118,26 +118,33 @@ const EditorialHome: React.FC<EditorialHomeProps> = ({
             <h2 className="mt-1 font-heading text-xl font-bold text-[#26332B] sm:text-2xl">Meet our community</h2>
           </div>
         </div>
-        <div className="hide-scrollbar flex gap-3 overflow-x-auto pb-2">
+        <div className="hide-scrollbar flex gap-4 overflow-x-auto pb-2">
           {activeBrands.map((brand) => (
             <button
               key={brand.id}
               onClick={() => setActiveShopModal(brand)}
-              className="flex min-w-[145px] items-center gap-3 rounded-2xl border border-[#DCE4DB] bg-white px-4 py-3 text-left transition-all hover:-translate-y-0.5 hover:border-[#A8C5A0] hover:shadow-sm sm:min-w-[190px]"
+              className="group w-[180px] shrink-0 overflow-hidden rounded-2xl border border-[#DCE4DB] bg-white text-left transition-all hover:-translate-y-0.5 hover:border-[#A8C5A0] hover:shadow-sm sm:w-[200px]"
             >
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EDF4EB] p-1 text-2xl">
+              <span className="relative block aspect-square overflow-hidden bg-[#F7F8F2]">
                 {brand.logoImage ? (
-                  <img src={brand.logoImage} alt={`${brand.name} logo`} className="h-full w-full object-contain" />
+                  <img
+                    src={brand.logoImage}
+                    alt={`${brand.name} logo`}
+                    className="h-full w-full object-contain p-7 transition-transform duration-300 group-hover:scale-105"
+                  />
                 ) : (
-                  brand.logo
+                  <span className="flex h-full w-full items-center justify-center text-6xl">{brand.logo}</span>
                 )}
+                <span className="absolute bottom-2 left-2 max-w-[calc(100%-1rem)] truncate rounded-md bg-white/95 px-2 py-1 text-[10px] font-semibold text-[#286B4A] shadow-sm">
+                  {brand.category}
+                </span>
               </span>
-              <span className="min-w-0">
-                <span className="flex items-center gap-1">
-                  <span className="block truncate text-xs font-bold text-[#26332B]">{brand.name}</span>
+              <span className="block p-3">
+                <span className="flex items-center justify-between gap-1">
+                  <span className="block min-w-0 flex-1 truncate text-sm font-bold text-[#26332B]">{brand.name}</span>
                   {brand.status === 'active' && <VerifiedBadge compact />}
                 </span>
-                <span className="mt-1 block truncate text-[10px] text-[#718078]">{brand.district}</span>
+                <span className="mt-1 block truncate text-[11px] text-[#718078]">{brand.district}</span>
               </span>
             </button>
           ))}
