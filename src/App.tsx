@@ -11,13 +11,13 @@ import { CartDrawer } from './components/customer/CartDrawer';
 import { CheckoutModal } from './components/customer/CheckoutModal';
 import { OrderConfirmationModal } from './components/customer/OrderConfirmationModal';
 import { ProductDetailModal } from './components/customer/ProductDetailModal';
-import { ShopDetailModal } from './components/customer/ShopDetailModal';
+import { ShopDetailPage } from './components/customer/ShopDetailPage';
 import { SellerDashboard } from './components/seller/SellerDashboard';
 import { AdminDashboard } from './components/admin/AdminDashboard';
 import { LoginPage } from './components/auth/LoginPage';
 
 const MainLayout: React.FC = () => {
-  const { viewRole, customerTab, authSession } = useApp();
+  const { viewRole, customerTab, authSession, activeShopModal } = useApp();
   const [quotaExceeded, setQuotaExceeded] = useState(false);
 
   useEffect(() => {
@@ -28,7 +28,7 @@ const MainLayout: React.FC = () => {
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-  }, [customerTab, viewRole]);
+  }, [activeShopModal, customerTab, viewRole]);
 
   if (!authSession.isAuthenticated && !authSession.isGuest) {
     return (
@@ -81,21 +81,30 @@ const MainLayout: React.FC = () => {
       {/* Main Content Area */}
       <main
         className={`flex-1 ${
-          viewRole === 'customer' && customerTab === 'marketplace'
+          viewRole === 'customer' && customerTab === 'marketplace' && !activeShopModal
             ? 'pb-0'
             : 'pb-[calc(76px+env(safe-area-inset-bottom))]'
         } lg:pb-0`}
       >
+        <div
+        key={activeShopModal?.id ?? `${viewRole}-${customerTab}`}
+        className="page-enter"
+        >
         {viewRole === 'customer' && (
-          <>
-            {customerTab === 'marketplace' && <MarketplacePage />}
-            {customerTab === 'map' && <ShopMapPage />}
-            {customerTab === 'profile' && <ProfilePage />}
-          </>
+          activeShopModal ? (
+            <ShopDetailPage />
+          ) : (
+            <>
+              {customerTab === 'marketplace' && <MarketplacePage />}
+              {customerTab === 'map' && <ShopMapPage />}
+              {customerTab === 'profile' && <ProfilePage />}
+            </>
+          )
         )}
 
         {viewRole === 'seller' && <SellerDashboard />}
         {viewRole === 'admin' && <AdminDashboard />}
+        </div>
       </main>
 
       {/* Footer */}
@@ -109,7 +118,6 @@ const MainLayout: React.FC = () => {
       <CheckoutModal />
       <OrderConfirmationModal />
       <ProductDetailModal />
-      <ShopDetailModal />
 
       {/* Toast Feedback */}
       <ToastContainer />

@@ -271,6 +271,11 @@ const loadOrders = (): Order[] => {
 };
 
 interface AppContextType {
+  theme: 'light' | 'dark';
+  setTheme: (theme: 'light' | 'dark') => void;
+  language: 'en' | 'km';
+  setLanguage: (language: 'en' | 'km') => void;
+
   // Navigation & Role
   viewRole: ViewRole;
   setViewRole: (role: ViewRole) => void;
@@ -298,14 +303,10 @@ interface AppContextType {
   // Browsing & Filters
   selectedCategory: ProductCategory | 'All';
   setSelectedCategory: (category: ProductCategory | 'All') => void;
-  selectedBrandFilter: string | 'All';
-  setSelectedBrandFilter: (brandId: string | 'All') => void;
   brandCollectionId: string | null;
   setBrandCollectionId: (brandId: string | null) => void;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
-  sortBy: 'recommended' | 'price-asc' | 'price-desc' | 'newest';
-  setSortBy: (sort: 'recommended' | 'price-asc' | 'price-desc' | 'newest') => void;
   
   // Selection Modals
   activeProductModal: Product | null;
@@ -387,6 +388,39 @@ interface AppContextType {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    try {
+      return localStorage.getItem('ecocommune_theme') === 'dark' ? 'dark' : 'light';
+    } catch {
+      return 'light';
+    }
+  });
+  const [language, setLanguage] = useState<'en' | 'km'>(() => {
+    try {
+      return localStorage.getItem('ecocommune_language') === 'km' ? 'km' : 'en';
+    } catch {
+      return 'en';
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    try {
+      localStorage.setItem('ecocommune_theme', theme);
+    } catch {
+      // Preferences remain active for this session if storage is unavailable.
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('ecocommune_language', language);
+      document.documentElement.lang = language;
+    } catch {
+      document.documentElement.lang = language;
+    }
+  }, [language]);
+
   // Authentication & Navigation
   const [authSession, setAuthSession] = useState<AuthSession>(() => {
     try {
@@ -416,10 +450,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [customerTab, setCustomerTab] = useState<CustomerTab>('marketplace');
   const [profileSubTab, setProfileSubTab] = useState<ProfileSubTab>('rewards');
   const [selectedCategory, setSelectedCategory] = useState<ProductCategory | 'All'>('All');
-  const [selectedBrandFilter, setSelectedBrandFilter] = useState<string | 'All'>('All');
   const [brandCollectionId, setBrandCollectionId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [sortBy, setSortBy] = useState<'recommended' | 'price-asc' | 'price-desc' | 'newest'>('recommended');
 
   // Active Modals
   const [activeProductModal, setActiveProductModal] = useState<Product | null>(null);
@@ -449,10 +481,46 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       if (!saved) return INITIAL_BRANDS;
 
       const savedBrands = JSON.parse(saved) as Brand[];
-      const missingInitialBrands = INITIAL_BRANDS.filter(
-        (initialBrand) => !savedBrands.some((savedBrand) => savedBrand.id === initialBrand.id)
+      const removedBrandIds = new Set(['brand-1', 'brand-2', 'brand-3', 'brand-4']);
+      const removedBrandNames = new Set([
+        'Green Corner Refill Store',
+        'Eco Living Cambodia',
+        'Reuse Market Phnom Penh',
+        'Green Basket Shop'
+      ]);
+      const filteredSavedBrands = savedBrands.filter(
+        (savedBrand) =>
+          !removedBrandIds.has(savedBrand.id) &&
+          !removedBrandNames.has(savedBrand.name)
       );
-      return [...savedBrands, ...missingInitialBrands];
+      const missingInitialBrands = INITIAL_BRANDS.filter(
+        (initialBrand) => !filteredSavedBrands.some((savedBrand) => savedBrand.id === initialBrand.id)
+      );
+      const filteredBrands = [
+        ...filteredSavedBrands.map((savedBrand) =>
+          savedBrand.id === 'brand-pteah-remade'
+            ? {
+                ...savedBrand,
+                name: 'REMADE',
+                logo: '♻️',
+                logoImage: '/assets/remade-profile.jpg',
+                shortDescription: 'Locally made remade and upcycled goods in Phnom Penh.',
+                fullDescription: 'REMADE is a Phnom Penh-based local business creating remade and upcycled goods.',
+                address: 'Pteah ReMade, BKK, 131C St 113, Phnom Penh 12304',
+                district: 'Boeung Keng Kang',
+                coordinates: {
+                  lat: 11.5748348,
+                  lng: 104.9034752,
+                  x: 30,
+                  y: 25
+                }
+              }
+            : savedBrand
+        ),
+        ...missingInitialBrands
+      ];
+      localStorage.setItem('ecocommune_brands', JSON.stringify(filteredBrands));
+      return filteredBrands;
     } catch {
       return INITIAL_BRANDS;
     }
@@ -1780,7 +1848,12 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       return { success: true, message: 'Signed in successfully.' };
     }
 
-    return { success: false, message: `Invalid ${role} credentials. Use the demo credentials or create a new account.` };
+    return {
+      success: false,
+      message: isSupabaseConfigured
+        ? `Invalid ${role} credentials. Use the demo credentials or create a new account.`
+        : `No matching ${role} account was found in this browser. This local app is not connected to Supabase, so it cannot access accounts from another device or website. Configure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to connect it.`
+    };
   };
 
   const continueAsGuest = () => {
@@ -1966,6 +2039,10 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   return (
     <AppContext.Provider
       value={{
+        theme,
+        setTheme,
+        language,
+        setLanguage,
         viewRole,
         setViewRole,
         customerTab,
@@ -1980,14 +2057,10 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         updatePassword,
         selectedCategory,
         setSelectedCategory,
-        selectedBrandFilter,
-        setSelectedBrandFilter,
         brandCollectionId,
         setBrandCollectionId,
         searchQuery,
         setSearchQuery,
-        sortBy,
-        setSortBy,
         activeProductModal,
         setActiveProductModal,
         activeShopModal,

@@ -10,90 +10,6 @@ import laundryRefillImage from '../assets/images/pexels-laundry-detergent.jpg';
 
 export const INITIAL_BRANDS: Brand[] = [
   {
-    id: 'brand-1',
-    name: 'Green Corner Refill Store',
-    logo: '🌿',
-    image: '/src/assets/images/shop_refill_corner_1794475239956.jpg',
-    category: 'Refill Shops',
-    shortDescription: 'Zero-waste bulk refill station for organic shampoos, liquid soaps, and kitchen detergents.',
-    fullDescription: 'Green Corner is Phnom Penh’s pioneer bulk refill grocer. Bring your clean jars and bottles to refill everyday personal care and household cleaning liquids by weight without plastic packaging.',
-    address: 'Street 302, Boeung Keng Kang 1 (BKK1)',
-    district: 'Boeung Keng Kang',
-    phone: '+855 23 881 201',
-    openingHours: 'Mon - Sun: 08:30 AM - 07:00 PM',
-    coordinates: {
-      lat: 11.5518,
-      lng: 104.9242,
-      x: 48,
-      y: 52
-    },
-    featured: true,
-    status: 'active'
-  },
-  {
-    id: 'brand-2',
-    name: 'Eco Living Cambodia',
-    logo: '🌱',
-    image: '/src/assets/images/hero_sustainable_cambodia_1794475237727.jpg',
-    category: 'Sustainable Lifestyle Stores',
-    shortDescription: 'Locally handcrafted bamboo essentials, sisal bath wares, and mindful living goods.',
-    fullDescription: 'Eco Living collaborates with rural craft cooperatives in Kampong Cham and Siem Reap to produce biodegradable bamboo household alternatives, eliminating single-use plastics from daily routines.',
-    address: 'Street 240, Daun Penh (Near Royal Palace)',
-    district: 'Daun Penh',
-    phone: '+855 23 992 410',
-    openingHours: 'Tue - Sun: 09:00 AM - 08:00 PM',
-    coordinates: {
-      lat: 11.5621,
-      lng: 104.9315,
-      x: 62,
-      y: 35
-    },
-    featured: true,
-    status: 'active'
-  },
-  {
-    id: 'brand-3',
-    name: 'Reuse Market Phnom Penh',
-    logo: '♻️',
-    image: '/src/assets/images/product_steel_bottle_1794475240391.jpg',
-    category: 'Reusable Product Shops',
-    shortDescription: 'High-grade insulated stainless steel bottles, thermal food flasks, and canvas totes.',
-    fullDescription: 'Dedicated to reducing takeaway waste across Cambodian universities and offices. All thermal products are tested for food-grade safety, durability, and lifetime thermal retention.',
-    address: 'Street 450, Tuol Tom Poung (Russian Market Area)',
-    district: 'Tuol Tom Poung',
-    phone: '+855 12 443 890',
-    openingHours: 'Daily: 09:00 AM - 06:30 PM',
-    coordinates: {
-      lat: 11.5392,
-      lng: 104.9150,
-      x: 35,
-      y: 72
-    },
-    featured: true,
-    status: 'active'
-  },
-  {
-    id: 'brand-4',
-    name: 'Green Basket Shop',
-    logo: '🧺',
-    image: '/src/assets/images/product_bamboo_goods_1794475239108.jpg',
-    category: 'Recycled Product Businesses',
-    shortDescription: 'Upcycled fashion and stationary made from repurposed agricultural sacks and post-consumer plastics.',
-    fullDescription: 'Transforming discarded rice bags and reclaimed textile waste into durable backpacks, stationery cases, and notebooks. Every purchase keeps flexible plastic waste out of Cambodian waterways.',
-    address: 'Street 155, Tuol Tom Poung 1',
-    district: 'Tuol Tom Poung',
-    phone: '+855 17 552 119',
-    openingHours: 'Mon - Sat: 10:00 AM - 07:00 PM',
-    coordinates: {
-      lat: 11.5410,
-      lng: 104.9190,
-      x: 42,
-      y: 68
-    },
-    featured: true,
-    status: 'active'
-  },
-  {
     id: 'brand-fairweave',
     name: 'Fairweave',
     logo: '🧵',
@@ -198,6 +114,94 @@ export const INITIAL_BRANDS: Brand[] = [
       lng: 104.945062,
       x: 82,
       y: 82
+    },
+    featured: true,
+    status: 'active'
+  },
+  {
+    id: 'brand-pteah-remade',
+    name: 'REMADE',
+    logo: '♻️',
+    logoImage: '/assets/remade-profile.jpg',
+    image: '',
+    category: 'Recycled Product Businesses',
+    shortDescription: 'Locally made remade and upcycled goods in Phnom Penh.',
+    fullDescription: 'REMADE is a Phnom Penh-based local business creating remade and upcycled goods.',
+    address: 'Pteah ReMade, BKK, 131C St 113, Phnom Penh 12304',
+    district: 'Boeung Keng Kang',
+    phone: 'Not listed',
+    openingHours: 'Check Google Maps',
+    coordinates: {
+      lat: 11.5748348,
+      lng: 104.9034752,
+      x: 30,
+      y: 25
+    },
+    featured: true,
+    status: 'active'
+  },
+  {
+    id: 'brand-dai-khmer',
+    name: 'DAI KHMER',
+    logo: '🌿',
+    logoImage: '/assets/dai-khmer-logo.jpg',
+    image: '',
+    category: 'Sustainable Lifestyle Stores',
+    shortDescription: 'Khmer handmade goods from a local Phnom Penh business.',
+    fullDescription: 'DAI KHMER is a local Phnom Penh business offering Khmer handmade products.',
+    address: 'St 446, Phnom Penh 12310',
+    district: 'Boeung Trabek',
+    phone: 'Not listed',
+    openingHours: 'Check Google Maps',
+    coordinates: {
+      lat: 11.5406045,
+      lng: 104.9184796,
+      x: 42,
+      y: 76
+    },
+    featured: true,
+    status: 'active'
+  },
+  {
+    id: 'brand-be-eco',
+    name: 'BE ECO',
+    logo: '🌿',
+    logoImage: '/assets/be-eco-logo.png',
+    image: '',
+    category: 'Sustainable Lifestyle Stores',
+    shortDescription: 'Cambodian sustainable shopping and local eco-friendly goods.',
+    fullDescription: 'BE ECO is a Cambodian sustainable shopping destination at House 52A, St 464.',
+    address: 'House 52A, St 464, Phnom Penh 120110',
+    district: 'Tuol Tumpung II',
+    phone: 'Not listed',
+    openingHours: 'Check Google Maps',
+    coordinates: {
+      lat: 11.5376455,
+      lng: 104.9116466,
+      x: 31,
+      y: 84
+    },
+    featured: true,
+    status: 'active'
+  },
+  {
+    id: 'brand-goel-community',
+    name: 'GOEL COMMUNITY',
+    logo: '🌿',
+    logoImage: '/assets/goel-community-logo.png',
+    image: '',
+    category: 'Sustainable Lifestyle Stores',
+    shortDescription: 'A local Cambodian sustainable living community.',
+    fullDescription: 'GOEL COMMUNITY is a local Phnom Penh community focused on sustainable living.',
+    address: '206B St. 12BT, Phnom Penh 12000',
+    district: 'Boeung Tumpun I',
+    phone: 'Not listed',
+    openingHours: 'Check Google Maps',
+    coordinates: {
+      lat: 11.5340122,
+      lng: 104.9096348,
+      x: 30,
+      y: 90
     },
     featured: true,
     status: 'active'

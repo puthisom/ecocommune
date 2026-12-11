@@ -37,6 +37,60 @@ body {
   overscroll-behavior-y: none;
 }
 
+html.dark {
+  color-scheme: dark;
+}
+
+html.dark body {
+  background-color: #111a14;
+  color: #e8eee8;
+}
+
+html.dark [class~="bg-[#FFFFFF]"],
+html.dark [class~="bg-white"],
+html.dark [class~="bg-white/90"],
+html.dark [class~="bg-white/95"] {
+  background-color: #1d2b23 !important;
+}
+
+html.dark [class~="bg-[#F7F8F2]"] {
+  background-color: #15221a !important;
+}
+
+html.dark [class~="bg-[#EDF4EB]"] {
+  background-color: #20352a !important;
+}
+
+html.dark [class~="text-[#26332B]"] {
+  color: #e8eee8 !important;
+}
+
+html.dark [class~="text-[#718078]"] {
+  color: #aab8ad !important;
+}
+
+html.dark [class~="border-[#DCE4DB]"] {
+  border-color: #394b3e !important;
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea {
+  color: #e8eee8;
+  border-color: #394b3e;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #aab8ad;
+}
+
+@media (max-width: 1023px) {
+  footer {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 #root {
   min-height: 100vh;
   min-height: 100dvh;
@@ -47,6 +101,100 @@ input,
 select,
 textarea {
   touch-action: manipulation;
+}
+
+button:not(:disabled),
+a[href] {
+  transition:
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    scale 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    opacity 180ms ease,
+    filter 180ms ease;
+}
+
+button:not(:disabled):active,
+a[href]:active {
+  scale: 0.97;
+  box-shadow: 0 0 0 3px rgb(40 107 74 / 14%);
+}
+
+.page-enter {
+  animation: page-enter 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+div.fixed.inset-0 > .relative:not(.drawer-enter) {
+  animation: modal-enter 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+div.fixed.inset-0 > .drawer-enter {
+  animation: drawer-enter 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+div.fixed.inset-0 > div.fixed.inset-0 {
+  animation: backdrop-enter 180ms ease-out both;
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modal-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes drawer-enter {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes backdrop-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  button:not(:disabled):active,
+  a[href]:active {
+    scale: 1;
+    box-shadow: none;
+  }
 }
 
 img {
@@ -212,6 +360,52 @@ h1, h2, h3, h4, h5, h6, .font-heading {
   background: #286B4A;
   border-color: #E6B84A;
   transform: rotate(-45deg) scale(1.12);
+}
+
+.brand-map-marker {
+  position: relative;
+  display: flex;
+  width: 116px;
+  height: 48px;
+  justify-content: center;
+}
+
+.brand-map-marker img {
+  width: 100px;
+  height: 32px;
+  border: 2px solid #286B4A;
+  border-radius: 8px;
+  padding: 2px;
+  background: #FFFFFF;
+  object-fit: contain;
+  box-shadow: 0 4px 10px rgba(38, 51, 43, 0.22);
+}
+
+.brand-map-marker.portrait {
+  width: 72px;
+  height: 64px;
+}
+
+.brand-map-marker.portrait img {
+  width: 52px;
+  height: 52px;
+}
+
+.brand-map-marker::after {
+  position: absolute;
+  bottom: 1px;
+  left: calc(50% - 6px);
+  width: 12px;
+  height: 12px;
+  border: 2px solid #FFFFFF;
+  border-radius: 50%;
+  background: #286B4A;
+  box-shadow: 0 2px 6px rgba(38, 51, 43, 0.22);
+  content: '';
+}
+
+.brand-map-marker.selected img {
+  border-color: #E6B84A;
 }
 
 .shop-popup .leaflet-popup-content-wrapper {

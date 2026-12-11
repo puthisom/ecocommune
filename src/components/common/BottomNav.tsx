@@ -2,18 +2,19 @@ import React from 'react';
 import { useApp } from '../../context/AppContext';
 import { Store, MapPin, User } from 'lucide-react';
 import { CustomerTab } from '../../types';
+import { translate } from '../../lib/i18n';
 
 export const BottomNav: React.FC = () => {
-  const { customerTab, setCustomerTab, viewRole, setViewRole, setProfileSubTab } = useApp();
+  const { customerTab, setCustomerTab, viewRole, setViewRole, setProfileSubTab, setActiveShopModal, language } = useApp();
 
   if (viewRole !== 'customer') {
     return null;
   }
 
   const navItems: { tab: CustomerTab; label: string; icon: React.ReactNode }[] = [
-    { tab: 'marketplace', label: 'Market', icon: <Store className="w-5 h-5" /> },
-    { tab: 'map', label: 'Shop Map', icon: <MapPin className="w-5 h-5" /> },
-    { tab: 'profile', label: 'Profile & Rewards', icon: <User className="w-5 h-5" /> },
+    { tab: 'marketplace', label: translate(language, 'Market'), icon: <Store className="w-5 h-5" /> },
+    { tab: 'map', label: translate(language, 'Shop Map'), icon: <MapPin className="w-5 h-5" /> },
+    { tab: 'profile', label: translate(language, 'Profile & Rewards'), icon: <User className="w-5 h-5" /> },
   ];
 
   return (
@@ -25,6 +26,7 @@ export const BottomNav: React.FC = () => {
             <button
               key={item.tab}
               onClick={() => {
+                setActiveShopModal(null);
                 setViewRole('customer');
                 if (item.tab === 'profile') {
                   setProfileSubTab('rewards');

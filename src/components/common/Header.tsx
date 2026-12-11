@@ -1,7 +1,8 @@
 import React from 'react';
 import { useApp } from '../../context/AppContext';
-import { ShoppingBag, MapPin, User, Store, Sparkles, LogIn, LogOut } from 'lucide-react';
+import { ShoppingBag, MapPin, User, Store, Sparkles, LogIn, Moon, Sun } from 'lucide-react';
 import { CustomerTab } from '../../types';
+import { translate } from '../../lib/i18n';
 
 export const Header: React.FC = () => {
   const {
@@ -15,15 +16,21 @@ export const Header: React.FC = () => {
     user,
     setBrandCollectionId,
     setSelectedCategory,
+    setActiveShopModal,
+    theme,
+    setTheme,
+    language,
+    setLanguage,
     authSession,
-    logout,
     openLoginPage
   } = useApp();
 
   const handleNavClick = (tab: CustomerTab) => {
+    setActiveShopModal(null);
     setViewRole('customer');
     setCustomerTab(tab);
   };
+  const t = (text: string) => translate(language, text);
 
   return (
     <header className="sticky top-0 z-40 bg-[#FFFFFF] border-b border-[#DCE4DB] eco-shadow-sm">
@@ -36,7 +43,7 @@ export const Header: React.FC = () => {
             setSelectedCategory('All');
             handleNavClick('marketplace');
           }}
-          className="group flex min-w-0 flex-1 items-center gap-2.5 text-left focus:outline-none sm:gap-3 lg:flex-initial max-sm:absolute max-sm:left-1/2 max-sm:top-1/2 max-sm:w-max max-sm:-translate-x-1/2 max-sm:-translate-y-1/2 max-sm:justify-center max-[359px]:gap-1.5"
+          className="group flex min-w-0 flex-1 items-center gap-2.5 text-left focus:outline-none sm:gap-3 lg:flex-initial max-[359px]:gap-1.5"
         >
           <img
             src="/assets/aistudio/Minimalist_Eco_Leaf_Monogram_9945f68d.png"
@@ -66,7 +73,7 @@ export const Header: React.FC = () => {
               }`}
             >
               <Store className="w-4 h-4 text-[#286B4A]" />
-              Marketplace
+              {t('Marketplace')}
             </button>
             <button
               onClick={() => handleNavClick('map')}
@@ -77,7 +84,7 @@ export const Header: React.FC = () => {
               }`}
             >
               <MapPin className="w-4 h-4 text-[#286B4A]" />
-              Shop Map
+              {t('Shop Map')}
             </button>
             <button
               onClick={() => {
@@ -91,7 +98,7 @@ export const Header: React.FC = () => {
               }`}
             >
               <Sparkles className="w-4 h-4 text-[#E6B84A]" />
-              Profile & Rewards
+              {t('Profile & Rewards')}
             </button>
           </nav>
         ) : (
@@ -106,11 +113,33 @@ export const Header: React.FC = () => {
 
         {/* Right: Cart, Profile */}
         <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3 sm:ml-0">
+          <button
+            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+            className="rounded-lg p-2 text-[#26332B] transition-colors hover:bg-[#F7F8F2]"
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          >
+            {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+          </button>
+          {viewRole === 'customer' && (
+            <>
+              <button
+                onClick={() => setLanguage(language === 'en' ? 'km' : 'en')}
+                className="rounded-lg border border-[#DCE4DB] px-2.5 py-1.5 text-xs font-semibold text-[#26332B] transition-colors hover:bg-[#F7F8F2]"
+                aria-label={language === 'en' ? 'Switch to Khmer' : 'Switch to English'}
+                title={language === 'en' ? 'Switch to Khmer' : 'Switch to English'}
+              >
+                {language === 'en' ? 'ខ្មែរ' : 'EN'}
+              </button>
+            </>
+          )}
+
           {/* Cart Trigger */}
           <button
             onClick={() => setIsCartOpen(true)}
             className="relative p-2 text-[#26332B] hover:text-[#286B4A] hover:bg-[#F7F8F2] rounded-lg transition-colors"
-            title="Shopping Bag"
+            title={t('Shopping Bag')}
+            aria-label={t('Shopping Bag')}
           >
             <ShoppingBag className="w-5 h-5" />
             {cartItemCount > 0 && (
@@ -123,12 +152,13 @@ export const Header: React.FC = () => {
           {/* Profile & Points Trigger */}
           <button
             onClick={() => {
+              setActiveShopModal(null);
               setViewRole('customer');
               setProfileSubTab('rewards');
               setCustomerTab('profile');
             }}
             className="hidden items-center gap-2 rounded-lg p-1.5 text-left transition-colors hover:bg-[#F7F8F2] sm:flex"
-            title="Profile & Rewards"
+            title={t('Profile & Rewards')}
           >
             <div className="w-8 h-8 rounded-full bg-[#A8C5A0]/40 text-[#286B4A] flex items-center justify-center font-semibold text-xs border border-[#A8C5A0] overflow-hidden">
               {user.avatar.startsWith('http') || user.avatar.startsWith('data:') ? (
@@ -139,32 +169,23 @@ export const Header: React.FC = () => {
             </div>
             <div className="hidden xl:block leading-tight">
               <span className="text-xs font-medium text-[#26332B] block truncate max-w-[90px]">
-                {authSession.isAuthenticated ? (authSession.displayName || user.name).split(' ')[0] : 'Guest'}
+                {authSession.isAuthenticated ? (authSession.displayName || user.name).split(' ')[0] : t('Guest')}
               </span>
               <span className="text-[11px] font-semibold text-[#286B4A] tabular-nums block">
-                {user.pointsBalance} pts
+                {user.pointsBalance} {language === 'km' ? 'ពិន្ទុ' : 'pts'}
               </span>
             </div>
           </button>
 
-          {/* Sign In / Log Out Action */}
-          {authSession.isAuthenticated ? (
-            <button
-              onClick={logout}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#DCE4DB] bg-[#F7F8F2] hover:bg-red-50 hover:border-red-200 hover:text-[#D9534F] text-[#26332B] text-xs font-semibold transition-colors shrink-0"
-              title="Sign Out"
-            >
-              <LogOut className="w-4 h-4 shrink-0" />
-              <span className="hidden md:inline whitespace-nowrap">Sign Out</span>
-            </button>
-          ) : (
+          {/* Sign In Action */}
+          {!authSession.isAuthenticated && (
             <button
               onClick={openLoginPage}
               className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#286B4A] hover:bg-[#1F543A] text-white text-xs font-semibold transition-colors shrink-0"
               title="Sign In"
             >
               <LogIn className="w-4 h-4 shrink-0" />
-              <span className="hidden sm:inline whitespace-nowrap">Sign In</span>
+              <span className="hidden sm:inline whitespace-nowrap">{t('Sign In')}</span>
             </button>
           )}
         </div>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { useApp } from '../../context/AppContext';
-import { MapPin, Heart, ShieldCheck, RefreshCw, Mail, Phone } from 'lucide-react';
+import { MapPin, Heart, ShieldCheck, RefreshCw, Mail, Phone, LogOut } from 'lucide-react';
+import { translate } from '../../lib/i18n';
 
 export const Footer: React.FC = () => {
   const {
@@ -10,8 +11,13 @@ export const Footer: React.FC = () => {
     setProfileSubTab,
     setViewRole,
     setSelectedCategory,
-    setBrandCollectionId
+    setBrandCollectionId,
+    setActiveShopModal,
+    language,
+    authSession,
+    logout
   } = useApp();
+  const t = (text: string) => translate(language, text);
   const isMarketplace = viewRole === 'customer' && customerTab === 'marketplace';
 
   return (
@@ -35,23 +41,24 @@ export const Footer: React.FC = () => {
               </span>
             </div>
             <p className="text-xs text-[#718078] leading-relaxed max-w-sm">
-              ecocommune is a digital marketplace connecting environmentally conscious consumers with local sustainable businesses across Cambodia. Discover zero-waste refill shops, plastic-free essentials, and earn points with every mindful purchase.
+              {t('ecocommune is a digital marketplace connecting environmentally conscious consumers with local sustainable businesses across Cambodia. Discover zero-waste refill shops, plastic-free essentials, and earn points with every mindful purchase.')}
             </p>
             <div className="pt-2 flex items-center gap-2 text-[11px] text-[#286B4A] font-medium">
               <MapPin className="w-3.5 h-3.5 text-[#286B4A]" />
-              <span>Phnom Penh, Kingdom of Cambodia</span>
+              <span>{t('Phnom Penh, Kingdom of Cambodia')}</span>
             </div>
           </div>
 
           {/* Customer Navigation */}
           <div className="space-y-2.5">
             <h4 className="font-bold text-xs uppercase tracking-wider text-[#26332B] font-heading">
-              Platform
+              {t('Platform')}
             </h4>
             <ul className="space-y-1.5 text-xs">
               <li>
                 <button
                   onClick={() => {
+                    setActiveShopModal(null);
                     setViewRole('customer');
                     setSelectedCategory('All');
                     setBrandCollectionId(null);
@@ -59,42 +66,45 @@ export const Footer: React.FC = () => {
                   }}
                   className="hover:text-[#286B4A] transition-colors"
                 >
-                  Sustainable Marketplace
+                  {t('Sustainable Marketplace')}
                 </button>
               </li>
               <li>
                 <button
                   onClick={() => {
+                    setActiveShopModal(null);
                     setViewRole('customer');
                     setCustomerTab('map');
                   }}
                   className="hover:text-[#286B4A] transition-colors"
                 >
-                  Physical Shop Map
+                  {t('Physical Shop Map')}
                 </button>
               </li>
               <li>
                 <button
                   onClick={() => {
+                    setActiveShopModal(null);
                     setViewRole('customer');
                     setProfileSubTab('rewards');
                     setCustomerTab('profile');
                   }}
                   className="hover:text-[#286B4A] transition-colors"
                 >
-                  Rewards Program
+                  {t('Rewards Program')}
                 </button>
               </li>
               <li>
                 <button
                   onClick={() => {
+                    setActiveShopModal(null);
                     setViewRole('customer');
                     setProfileSubTab('orders');
                     setCustomerTab('profile');
                   }}
                   className="hover:text-[#286B4A] transition-colors"
                 >
-                  My Account & Orders
+                  {t('My Account & Orders')}
                 </button>
               </li>
             </ul>
@@ -103,55 +113,59 @@ export const Footer: React.FC = () => {
           {/* Categories */}
           <div className="space-y-2.5">
             <h4 className="font-bold text-xs uppercase tracking-wider text-[#26332B] font-heading">
-              Categories
+              {t('Categories')}
             </h4>
             <ul className="space-y-1.5 text-xs">
               <li>
                 <button
                   onClick={() => {
+                    setActiveShopModal(null);
                     setViewRole('customer');
                     setSelectedCategory('Reusable Products');
                     setCustomerTab('marketplace');
                   }}
                   className="hover:text-[#286B4A] transition-colors"
                 >
-                  Reusable Products
+                  {t('Reusable Products')}
                 </button>
               </li>
               <li>
                 <button
                   onClick={() => {
+                    setActiveShopModal(null);
                     setViewRole('customer');
                     setSelectedCategory('Refill Products');
                     setCustomerTab('marketplace');
                   }}
                   className="hover:text-[#286B4A] transition-colors"
                 >
-                  Refill Grocers
+                  {t('Refill Grocers')}
                 </button>
               </li>
               <li>
                 <button
                   onClick={() => {
+                    setActiveShopModal(null);
                     setViewRole('customer');
                     setSelectedCategory('Recycled Products');
                     setCustomerTab('marketplace');
                   }}
                   className="hover:text-[#286B4A] transition-colors"
                 >
-                  Upcycled Materials
+                  {t('Upcycled Materials')}
                 </button>
               </li>
               <li>
                 <button
                   onClick={() => {
+                    setActiveShopModal(null);
                     setViewRole('customer');
                     setSelectedCategory('Plastic-Free Alternatives');
                     setCustomerTab('marketplace');
                   }}
                   className="hover:text-[#286B4A] transition-colors"
                 >
-                  Plastic-Free Alternatives
+                  {t('Plastic-Free Alternatives')}
                 </button>
               </li>
             </ul>
@@ -160,34 +174,45 @@ export const Footer: React.FC = () => {
           {/* Portal Switch & Prototype Notes */}
           <div className="space-y-2.5">
             <h4 className="font-bold text-xs uppercase tracking-wider text-[#26332B] font-heading">
-              Demonstration
+              {t('Demonstration')}
             </h4>
             <p className="text-[11px] text-[#718078] leading-relaxed">
-              Designed as a comprehensive prototype for university capstone & final year project presentation.
+              {t('Designed as a comprehensive prototype for university capstone & final year project presentation.')}
             </p>
             <div className="pt-2 flex flex-col gap-1.5 text-xs">
               <button
                 onClick={() => setViewRole('seller')}
                 className="text-left font-semibold text-[#286B4A] hover:underline"
               >
-                Access Seller Dashboard →
+                {t('Access Seller Dashboard →')}
               </button>
               <button
                 onClick={() => setViewRole('admin')}
                 className="text-left font-semibold text-[#286B4A] hover:underline"
               >
-                Access Admin Portal →
+                {t('Access Admin Portal →')}
               </button>
             </div>
           </div>
         </div>
 
         {/* Bottom bar */}
-        <div className="mt-8 pt-6 border-t border-[#DCE4DB] flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px]">
-          <p>© {new Date().getFullYear()} ecocommune Cambodia. All rights reserved.</p>
+        <div className="mt-8 pt-6 border-t border-[#DCE4DB] flex flex-col lg:flex-row items-center justify-between gap-3 text-[11px]">
+          <p>© {new Date().getFullYear()} {t('ecocommune Cambodia. All rights reserved.')}</p>
           <p className="flex items-center gap-1 text-[#718078]">
-            <span>Crafted for sustainable communities in Phnom Penh</span>
+            <span>{t('Crafted for sustainable communities in Phnom Penh')}</span>
           </p>
+          {authSession.isAuthenticated && (
+            <button
+              onClick={logout}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCE4DB] bg-[#F7F8F2] px-3 py-1.5 font-semibold text-[#26332B] transition-colors hover:border-red-200 hover:bg-red-50 hover:text-[#D9534F]"
+              aria-label={t('Sign Out')}
+              title={t('Sign Out')}
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              {t('Sign Out')}
+            </button>
+          )}
         </div>
       </div>
     </footer>

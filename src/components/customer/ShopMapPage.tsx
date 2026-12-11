@@ -14,8 +14,16 @@ import {
   RotateCcw
 } from 'lucide-react';
 import { Brand, ShopCategory } from '../../types';
+import { BrandLogo } from '../common/BrandLogo';
+import { translate } from '../../lib/i18n';
 
 const PHNOM_PENH_CENTER: [number, number] = [11.5518, 104.9242];
+const MAP_BRAND_LOGOS: Record<string, { src: string; layout: 'landscape' | 'portrait' }> = {
+  'brand-pteah-remade': { src: '/assets/remade-profile.jpg', layout: 'portrait' },
+  'brand-dai-khmer': { src: '/assets/dai-khmer-logo.jpg', layout: 'portrait' },
+  'brand-be-eco': { src: '/assets/be-eco-logo.png', layout: 'landscape' },
+  'brand-goel-community': { src: '/assets/goel-community-logo.png', layout: 'portrait' }
+};
 
 interface ShopMarkerProps {
   shop: Brand;
@@ -25,6 +33,7 @@ interface ShopMarkerProps {
   onCloseInfo: () => void;
   onGetDirections: (shop: Brand) => void;
   onBrowseProducts: (shopId: string) => void;
+  language: 'en' | 'km';
 }
 
 const ShopMarker: React.FC<ShopMarkerProps> = ({
@@ -34,8 +43,12 @@ const ShopMarker: React.FC<ShopMarkerProps> = ({
   onSelect,
   onCloseInfo,
   onGetDirections,
-  onBrowseProducts
+  onBrowseProducts,
+  language
 }) => {
+  const mapLogo = MAP_BRAND_LOGOS[shop.id];
+  const t = (text: string) => translate(language, text);
+
   return (
     <>
       <Marker
@@ -45,26 +58,27 @@ const ShopMarker: React.FC<ShopMarkerProps> = ({
             onSelect(shop);
           }
         }}
-        icon={L.divIcon({
-          className: 'custom-marker',
-          html: `<div class="marker-pin ${isSelected ? 'selected' : ''}"></div>`,
-          iconSize: [30, 42],
-          iconAnchor: [15, 42]
-        })}
+        icon={mapLogo
+          ? L.divIcon({
+              className: 'custom-marker',
+              html: `<div class="brand-map-marker ${mapLogo.layout}${isSelected ? ' selected' : ''}"><img src="${mapLogo.src}" alt="" /></div>`,
+              iconSize: mapLogo.layout === 'portrait' ? [72, 64] : [116, 48],
+              iconAnchor: mapLogo.layout === 'portrait' ? [36, 56] : [58, 42]
+            })
+          : L.divIcon({
+              className: 'custom-marker',
+              html: `<div class="marker-pin ${isSelected ? 'selected' : ''}"></div>`,
+              iconSize: [30, 42],
+              iconAnchor: [15, 42]
+            })}
       >
         <Popup className="shop-popup">
           <div className="p-1 space-y-2 text-[#26332B] font-sans">
             <div className="flex items-start gap-2">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-white p-0.5 text-lg leading-none">
-                {shop.logoImage ? (
-                  <img src={shop.logoImage} alt={`${shop.name} logo`} className="h-full w-full object-contain" />
-                ) : (
-                  shop.logo
-                )}
-              </span>
+              <BrandLogo brand={shop} className="h-9 w-12" />
               <div>
                 <p className="font-bold text-xs text-[#26332B] leading-snug">{shop.name}</p>
-                <p className="text-[11px] text-[#286B4A] font-medium">{shop.category}</p>
+                <p className="text-[11px] text-[#286B4A] font-medium">{t(shop.category)}</p>
               </div>
             </div>
             <p className="text-[11px] text-[#718078] leading-snug">{shop.address}</p>
@@ -74,13 +88,13 @@ const ShopMarker: React.FC<ShopMarkerProps> = ({
                 onClick={() => onGetDirections(shop)}
                 className="flex-1 bg-[#286B4A] hover:bg-[#1F543A] text-white px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors"
               >
-                Directions
+                {t('Directions')}
               </button>
               <button
                 onClick={() => onBrowseProducts(shop.id)}
                 className="flex-1 bg-[#EDF4EB] hover:bg-[#DCE4DB] text-[#286B4A] px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors"
               >
-                Products
+                {t('Products')}
               </button>
             </div>
           </div>
@@ -140,11 +154,13 @@ export const ShopMapPage: React.FC = () => {
     setActiveShopModal,
     selectedMapShopId,
     setSelectedMapShopId,
-    setBrandCollectionId,
-    setCustomerTab
+    language
   } = useApp();
+  const t = (text: string) => translate(language, text);
 
-  const activeBrands = brands.filter((b) => b.status !== 'deactivated');
+  const activeBrands = brands.filter(
+    (brand) => brand.status !== 'deactivated' && MAP_BRAND_LOGOS[brand.id]
+  );
 
   const [selectedCategory, setSelectedCategory] = useState<ShopCategory | 'All'>('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -169,8 +185,7 @@ export const ShopMapPage: React.FC = () => {
     'Refill Shops',
     'Reusable Product Shops',
     'Recycled Product Businesses',
-    'Sustainable Lifestyle Stores',
-    'Zero Waste Centers'
+    'Sustainable Lifestyle Stores'
   ];
 
   // Filter shops
@@ -206,10 +221,10 @@ export const ShopMapPage: React.FC = () => {
 
   const handleBrowseShopProducts = useCallback(
     (shopId: string) => {
-      setBrandCollectionId(shopId);
-      setCustomerTab('marketplace');
+      const shop = brands.find((brand) => brand.id === shopId);
+      if (shop) setActiveShopModal(shop);
     },
-    [setBrandCollectionId, setCustomerTab]
+    [brands, setActiveShopModal]
   );
 
   return (
@@ -219,18 +234,18 @@ export const ShopMapPage: React.FC = () => {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="text-xs font-semibold text-[#286B4A] uppercase tracking-wider">
-              Physical Green Directory
+              {t('Physical Green Directory')}
             </span>
             <span className="text-xs text-[#718078]">·</span>
             <span className="text-xs bg-[#EDF4EB] text-[#286B4A] px-2 py-0.5 rounded font-medium">
-              Phnom Penh, Cambodia
+              {t('Phnom Penh, Cambodia')}
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#26332B] font-heading">
-            Sustainable Shop Map
+            {t('Sustainable Shop Map')}
           </h1>
           <p className="text-xs sm:text-sm text-[#718078] mt-0.5">
-            Explore participating zero-waste refill stations and local eco stores across Phnom Penh
+            {t('Explore participating zero-waste refill stations and local eco stores across Phnom Penh')}
           </p>
         </div>
 
@@ -241,7 +256,8 @@ export const ShopMapPage: React.FC = () => {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search by shop or district..."
+            placeholder={t('Search by shop or district...')}
+            aria-label={t('Search by shop or district...')}
             className="w-full pl-10 pr-4 py-2.5 bg-[#FFFFFF] border border-[#DCE4DB] rounded-xl text-xs sm:text-sm focus:outline-none focus:border-[#286B4A] text-[#26332B]"
           />
         </div>
@@ -259,7 +275,7 @@ export const ShopMapPage: React.FC = () => {
                 : 'bg-[#FFFFFF] border border-[#DCE4DB] text-[#26332B] hover:bg-[#F7F8F2]'
             }`}
           >
-            {cat === 'All' ? 'All Sustainable Shops' : cat}
+            {t(cat === 'All' ? 'All Sustainable Shops' : cat)}
           </button>
         ))}
       </div>
@@ -272,15 +288,15 @@ export const ShopMapPage: React.FC = () => {
           <div className="p-3.5 bg-[#F7F8F2] border-b border-[#DCE4DB] flex items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-2">
               <Compass className="w-4 h-4 text-[#286B4A]" />
-              <span className="font-semibold text-[#26332B]">Phnom Penh Store Locator</span>
-              <span className="text-[#718078] hidden sm:inline">· {filteredShops.length} locations</span>
+              <span className="font-semibold text-[#26332B]">{t('Phnom Penh Store Locator')}</span>
+              <span className="text-[#718078] hidden sm:inline">· {filteredShops.length} {t('locations')}</span>
             </div>
             <button
               onClick={() => setFitBoundsTrigger((n) => n + 1)}
               className="flex items-center gap-1 text-[11px] font-semibold text-[#286B4A] hover:underline"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>Fit All Shops</span>
+              <span>{t('Fit All Shops')}</span>
             </button>
           </div>
 
@@ -317,6 +333,7 @@ export const ShopMapPage: React.FC = () => {
                   onCloseInfo={() => setInfoWindowShopId(null)}
                   onGetDirections={handleOpenDirections}
                   onBrowseProducts={handleBrowseShopProducts}
+                  language={language}
                 />
               ))}
             </MapContainer>
@@ -330,16 +347,13 @@ export const ShopMapPage: React.FC = () => {
             <div className="bg-[#FFFFFF] rounded-2xl border-2 border-[#286B4A] p-5 eco-shadow-modal space-y-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-xl bg-[#EDF4EB] text-2xl flex items-center justify-center border border-[#DCE4DB] shrink-0">
-                    {currentShop.logoImage ? (
-                      <img src={currentShop.logoImage} alt={`${currentShop.name} logo`} className="h-full w-full rounded-xl object-contain p-1" />
-                    ) : (
-                      currentShop.logo
-                    )}
-                  </div>
+                  <BrandLogo
+                    brand={currentShop}
+                    className="w-12 h-12 rounded-xl border border-[#DCE4DB] bg-[#EDF4EB] text-2xl"
+                  />
                   <div>
                     <span className="text-[10px] font-semibold text-[#286B4A] bg-[#EDF4EB] px-2 py-0.5 rounded uppercase">
-                      {currentShop.category}
+                      {t(currentShop.category)}
                     </span>
                     <h2 className="text-lg font-bold text-[#26332B] font-heading mt-0.5">
                       {currentShop.name}
@@ -351,12 +365,12 @@ export const ShopMapPage: React.FC = () => {
                   onClick={() => setActiveShopModal(currentShop)}
                   className="text-xs text-[#286B4A] font-semibold hover:underline shrink-0"
                 >
-                  Full Profile
+                  {t('Full Profile')}
                 </button>
               </div>
 
               <p className="text-xs text-[#718078] leading-relaxed">
-                {currentShop.fullDescription}
+                {t(currentShop.fullDescription)}
               </p>
 
               {/* Location info */}
@@ -364,19 +378,19 @@ export const ShopMapPage: React.FC = () => {
                 <div className="flex items-start gap-2 text-[#26332B]">
                   <MapPin className="w-4 h-4 text-[#286B4A] shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-semibold block">{currentShop.address}</span>
-                    <span className="text-[#718078] text-[11px]">{currentShop.district}, Phnom Penh</span>
+                    <span className="font-semibold block">{t(currentShop.address)}</span>
+                    <span className="text-[#718078] text-[11px]">{t(currentShop.district)}, {t('Phnom Penh')}</span>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2 text-[#26332B] text-[11px]">
                   <Clock className="w-3.5 h-3.5 text-[#286B4A] shrink-0" />
-                  <span>{currentShop.openingHours}</span>
+                  <span>{t(currentShop.openingHours)}</span>
                 </div>
 
                 <div className="flex items-center gap-2 text-[#26332B] text-[11px]">
                   <Phone className="w-3.5 h-3.5 text-[#286B4A] shrink-0" />
-                  <span>{currentShop.phone}</span>
+                  <span>{t(currentShop.phone)}</span>
                 </div>
               </div>
 
@@ -387,7 +401,7 @@ export const ShopMapPage: React.FC = () => {
                   className="flex-1 bg-[#286B4A] hover:bg-[#1F543A] text-white py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors shadow-xs"
                 >
                   <Navigation className="w-4 h-4" />
-                  <span>Get Directions (OpenStreetMap)</span>
+                  <span>{t('Get Directions (OpenStreetMap)')}</span>
                   <ExternalLink className="w-3 h-3 opacity-80" />
                 </button>
 
@@ -396,7 +410,7 @@ export const ShopMapPage: React.FC = () => {
                   className="flex-1 bg-[#EDF4EB] hover:bg-[#DCE4DB] text-[#286B4A] py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors border border-[#A8C5A0]/60"
                 >
                   <ShoppingBag className="w-4 h-4" />
-                  <span>Browse Products</span>
+                  <span>{t('Browse Products')}</span>
                 </button>
               </div>
             </div>
@@ -405,7 +419,7 @@ export const ShopMapPage: React.FC = () => {
           {/* List of All Participating Shops */}
           <div className="space-y-2">
             <h3 className="text-xs font-semibold text-[#718078] uppercase tracking-wider px-1">
-              All Participating Locations ({filteredShops.length})
+              {t('All Participating Locations')} ({filteredShops.length})
             </h3>
 
             <div className="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
@@ -422,20 +436,17 @@ export const ShopMapPage: React.FC = () => {
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-10 h-10 rounded-lg bg-[#F7F8F2] text-xl flex items-center justify-center border border-[#DCE4DB] shrink-0">
-                        {shop.logoImage ? (
-                          <img src={shop.logoImage} alt={`${shop.name} logo`} className="h-full w-full rounded-lg object-contain p-1" />
-                        ) : (
-                          shop.logo
-                        )}
-                      </div>
+                      <BrandLogo
+                        brand={shop}
+                        className="w-10 h-10 rounded-lg border border-[#DCE4DB] bg-[#F7F8F2] text-xl"
+                      />
                       <div className="min-w-0">
                         <h4 className="text-xs font-bold text-[#26332B] truncate font-heading">
-                          {shop.name}
+                          {t(shop.name)}
                         </h4>
                         <p className="text-[11px] text-[#718078] truncate flex items-center gap-1 mt-0.5">
                           <MapPin className="w-3 h-3 text-[#286B4A] shrink-0" />
-                          <span>{shop.address}</span>
+                          <span>{t(shop.address)}</span>
                         </p>
                       </div>
                     </div>

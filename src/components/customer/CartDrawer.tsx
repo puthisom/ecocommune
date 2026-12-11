@@ -1,6 +1,7 @@
 import React from 'react';
 import { useApp } from '../../context/AppContext';
 import { X, Plus, Minus, Trash2, ShoppingBag, ArrowRight } from 'lucide-react';
+import { translate } from '../../lib/i18n';
 
 export const CartDrawer: React.FC = () => {
   const {
@@ -14,10 +15,12 @@ export const CartDrawer: React.FC = () => {
     cartTotal,
     setIsCheckoutOpen,
     setCustomerTab,
-    setViewRole
+    setViewRole,
+    language
   } = useApp();
 
   if (!isCartOpen) return null;
+  const t = (text: string) => translate(language, text);
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
@@ -28,16 +31,16 @@ export const CartDrawer: React.FC = () => {
       />
 
       {/* Drawer */}
-      <div className="relative w-full max-w-md bg-[#FFFFFF] h-full shadow-2xl flex flex-col z-10 border-l border-[#DCE4DB]">
+      <div className="drawer-enter relative w-full max-w-md bg-[#FFFFFF] h-full shadow-2xl flex flex-col z-10 border-l border-[#DCE4DB]">
         {/* Drawer Header */}
         <div className="p-4 sm:p-5 border-b border-[#DCE4DB] flex items-center justify-between">
           <div className="flex items-center gap-2">
             <ShoppingBag className="w-5 h-5 text-[#286B4A]" />
             <h2 className="text-lg font-bold text-[#26332B] font-heading">
-              Your Sustainable Bag
+              {t('Your Sustainable Bag')}
             </h2>
             <span className="text-xs text-[#718078] bg-[#F7F8F2] px-2 py-0.5 rounded-full font-medium">
-              {cart.reduce((sum, item) => sum + item.quantity, 0)} items
+              {cart.reduce((sum, item) => sum + item.quantity, 0)} {t('items')}
             </span>
           </div>
           <button
@@ -52,11 +55,11 @@ export const CartDrawer: React.FC = () => {
         <div className="bg-[#EDF4EB] px-4 py-2 border-b border-[#DCE4DB] text-xs">
           {cartSubtotal >= 25 ? (
             <p className="text-[#286B4A] font-medium flex items-center gap-1.5">
-              <span>🎉</span> You unlocked <strong>Free Green Courier Delivery</strong> in Phnom Penh!
+              <span>🎉</span> {t('You unlocked')} <strong>{t('Free Green Courier Delivery')}</strong> {t('in Phnom Penh!')}
             </p>
           ) : (
             <p className="text-[#26332B]">
-              Add <strong className="text-[#286B4A]">${(25 - cartSubtotal).toFixed(2)}</strong> more for free delivery
+              {t('Add')} <strong className="text-[#286B4A]">${(25 - cartSubtotal).toFixed(2)}</strong> {t('more for free delivery')}
             </p>
           )}
         </div>
@@ -68,9 +71,9 @@ export const CartDrawer: React.FC = () => {
               <div className="w-16 h-16 rounded-full bg-[#F7F8F2] flex items-center justify-center mb-3">
                 <ShoppingBag className="w-8 h-8 text-[#A8C5A0]" />
               </div>
-              <h3 className="font-semibold text-base text-[#26332B] mb-1">Your bag is empty</h3>
+              <h3 className="font-semibold text-base text-[#26332B] mb-1">{t('Your bag is empty')}</h3>
               <p className="text-xs max-w-xs mb-5">
-                Explore local Cambodian businesses offering reusable, refillable, and plastic-free goods.
+                {t('Explore local Cambodian businesses offering reusable, refillable, and plastic-free goods.')}
               </p>
               <button
                 onClick={() => {
@@ -80,7 +83,7 @@ export const CartDrawer: React.FC = () => {
                 }}
                 className="bg-[#286B4A] text-white px-5 py-2.5 rounded-xl text-xs font-semibold hover:bg-[#1F543A] transition-colors"
               >
-                Start Exploring
+                {t('Start Exploring')}
               </button>
             </div>
           ) : (
@@ -107,7 +110,7 @@ export const CartDrawer: React.FC = () => {
                       <button
                         onClick={() => removeFromCart(product.id)}
                         className="text-[#718078] hover:text-[#D9534F] p-0.5 transition-colors"
-                        title="Remove"
+                        title={t('Remove')}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -150,23 +153,23 @@ export const CartDrawer: React.FC = () => {
           <div className="p-4 sm:p-5 border-t border-[#DCE4DB] bg-[#F7F8F2] space-y-3">
             <div className="space-y-1.5 text-xs text-[#718078]">
               <div className="flex justify-between">
-                <span>Subtotal</span>
+                <span>{t('Subtotal')}</span>
                 <span className="font-medium text-[#26332B] tabular-nums">${cartSubtotal.toFixed(2)}</span>
               </div>
               <div className="flex justify-between">
-                <span>Local Eco Delivery</span>
+                <span>{t('Local Eco Delivery')}</span>
                 <span className="font-medium text-[#26332B] tabular-nums">
                   {deliveryFee === 0 ? <span className="text-[#3D8B5A]">FREE</span> : `$${deliveryFee.toFixed(2)}`}
                 </span>
               </div>
               <div className="flex justify-between text-sm font-bold text-[#26332B] pt-2 border-t border-[#DCE4DB]">
-                <span>Total Amount</span>
+                <span>{t('Total Amount')}</span>
                 <span className="text-[#286B4A] tabular-nums font-heading text-base">${cartTotal.toFixed(2)}</span>
               </div>
             </div>
 
             <p className="text-[11px] text-[#718078] leading-tight">
-              🌱 Earn ~{Math.floor(cartSubtotal)} ecocommune points when this order is delivered.
+              🌱 {t('Earn ~')} {Math.floor(cartSubtotal)} {t('ecocommune points when this order is delivered.')}
             </p>
 
             <button
@@ -176,7 +179,7 @@ export const CartDrawer: React.FC = () => {
               }}
               className="w-full bg-[#286B4A] hover:bg-[#1F543A] text-white py-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-colors shadow-xs"
             >
-              <span>Proceed to Checkout</span>
+              <span>{t('Proceed to Checkout')}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
