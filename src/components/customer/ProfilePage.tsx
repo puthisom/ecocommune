@@ -296,8 +296,8 @@ export const ProfilePage: React.FC = () => {
   return (
     <div className="container mx-auto max-w-6xl space-y-5 px-4 py-6 sm:py-8 lg:px-8">
       <section className="overflow-hidden rounded-3xl border border-[#DCE4DB] bg-white eco-shadow-sm">
-        <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
-          <div className="flex min-w-0 items-center gap-4">
+        <div className="flex items-start justify-between gap-3 p-4 sm:items-center sm:gap-5 sm:p-7">
+          <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
             <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#A8C5A0] bg-[#EDF4EB] text-2xl font-semibold text-[#286B4A] sm:h-[4.5rem] sm:w-[4.5rem]">
               {user.avatar.startsWith('http') || user.avatar.startsWith('data:') ? (
                 <img src={user.avatar} alt={`${user.name}'s profile`} className="h-full w-full object-cover" />
@@ -318,7 +318,7 @@ export const ProfilePage: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-2 sm:shrink-0">
+          <div className="flex shrink-0 flex-col items-end gap-2 sm:flex-row sm:items-center">
             <button
               onClick={() => {
                 setEditName(user.name);
@@ -331,7 +331,7 @@ export const ProfilePage: React.FC = () => {
               className="inline-flex items-center gap-2 rounded-xl border border-[#DCE4DB] bg-[#F7F8F2] px-4 py-2.5 text-xs font-semibold text-[#26332B] transition-colors hover:bg-[#EDF4EB]"
             >
               <Edit2 className="h-3.5 w-3.5 text-[#286B4A]" />
-              <span>{t('Edit Profile')}</span>
+              <span className="max-[359px]:sr-only">{t('Edit Profile')}</span>
             </button>
             {!authSession.isAuthenticated && (
               <button

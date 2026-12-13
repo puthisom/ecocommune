@@ -96,7 +96,7 @@ const EditorialHome: React.FC<EditorialHomeProps> = ({
             <h2 className="mt-1 font-heading text-xl font-bold text-[#26332B] sm:text-2xl">{t('Meet our community')}</h2>
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-3 pb-2 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 pb-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
           {activeBrands
             .filter((brand) => brand.id !== 'brand-zero-waste-center-phnom-penh')
             .map((brand) => (
@@ -105,25 +105,29 @@ const EditorialHome: React.FC<EditorialHomeProps> = ({
               onClick={() => setActiveShopModal(brand)}
               className="group min-w-0 overflow-hidden rounded-2xl border border-[#DCE4DB] bg-white text-left transition-all hover:-translate-y-0.5 hover:border-[#A8C5A0] hover:shadow-sm"
             >
-              <span className="relative block aspect-[4/3] overflow-hidden bg-[#F7F8F2]">
+              <span className="block aspect-[3/2] overflow-hidden bg-[#F7F8F2]">
                 {brand.logoImage ? (
                   <img
                     src={brand.logoImage}
                     alt={`${brand.name} logo`}
-                    className="h-full w-full object-contain p-5 transition-transform duration-300 group-hover:scale-105 sm:p-6"
+                    className="h-full w-full object-contain p-4 transition-transform duration-300 group-hover:scale-105 sm:p-5"
                   />
                 ) : (
                   <span className="flex h-full w-full items-center justify-center text-6xl">{brand.logo}</span>
                 )}
-                <span className="absolute bottom-2 left-2 max-w-[calc(100%-1rem)] truncate rounded-md bg-white/95 px-2 py-1 text-[10px] font-semibold text-[#286B4A] shadow-sm">
+              </span>
+              <span className="block p-3 sm:p-4">
+                <span className="mb-2 inline-flex max-w-full rounded-md bg-[#EDF4EB] px-2 py-1 text-[10px] font-semibold leading-tight text-[#286B4A]">
                   {t(brand.category)}
                 </span>
-              </span>
-              <span className="block p-3">
-                <span className="flex items-center justify-between gap-1">
-                  <span className="block min-w-0 flex-1 truncate text-sm font-bold text-[#26332B]">{brand.name}</span>
-                  {brand.status === 'active' && <VerifiedBadge compact />}
+                <span className="block min-h-10 line-clamp-2 text-sm font-bold leading-snug text-[#26332B]">
+                  {brand.name}
                 </span>
+                {brand.status === 'active' && (
+                  <span className="mt-1 block">
+                    <VerifiedBadge compact />
+                  </span>
+                )}
                 <span className="mt-1 block truncate text-[11px] text-[#718078]">{brand.district}</span>
               </span>
             </button>
