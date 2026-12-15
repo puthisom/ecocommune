@@ -93,6 +93,27 @@ const PRODUCT_IMAGE_VERSION_KEY = 'ecocommune_product_image_version';
 const PRODUCT_IMAGE_VERSION = 'pexels-1';
 const GUEST_ACCOUNT_ID = '__guest__';
 const DEMO_ACCOUNT_ID = INITIAL_USER.email.toLowerCase();
+const BE_ECO_PRODUCT_IDS = new Set(['prod-2', 'prod-7']);
+
+const normalizeProductSeller = (product: Product): Product =>
+  BE_ECO_PRODUCT_IDS.has(product.id) &&
+  (product.brandId === 'brand-2' || product.brandName === 'Eco Living Cambodia')
+    ? { ...product, brandId: 'brand-be-eco', brandName: 'BE ECO' }
+    : product;
+
+const normalizeOrderSeller = (order: Order): Order =>
+  order.sellerId === 'brand-2' || order.sellerName === 'Eco Living Cambodia'
+    ? {
+        ...order,
+        sellerId: 'brand-be-eco',
+        sellerName: 'BE ECO',
+        items: order.items.map((item) =>
+          BE_ECO_PRODUCT_IDS.has(item.productId)
+            ? { ...item, brandName: 'BE ECO' }
+            : item
+        )
+      }
+    : order;
 
 const getActiveAccountId = (session: AuthSession): string | null => {
   if (session.isAuthenticated && session.email.trim()) {
@@ -135,7 +156,7 @@ const loadProducts = (): Product[] => {
     const saved = localStorage.getItem('ecocommune_products');
     if (!saved) return INITIAL_PRODUCTS;
 
-    const savedProducts = JSON.parse(saved) as Product[];
+    const savedProducts = (JSON.parse(saved) as Product[]).map(normalizeProductSeller);
     if (localStorage.getItem(PRODUCT_IMAGE_VERSION_KEY) === PRODUCT_IMAGE_VERSION) {
       return savedProducts;
     }
@@ -258,7 +279,7 @@ const loadOrders = (): Order[] => {
     if (!saved) return INITIAL_ORDERS;
 
     const savedOrders = JSON.parse(saved) as Order[];
-    const ordersWithOwner = savedOrders.map((order) => (
+    const ordersWithOwner = savedOrders.map((order) => normalizeOrderSeller(
       order.customerEmail ? order : { ...order, customerEmail: DEMO_ACCOUNT_ID }
     ));
     if (ordersWithOwner.some((order, index) => order !== savedOrders[index])) {
@@ -574,6 +595,21 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   useEffect(() => {
+    setProducts((currentProducts) => {
+      const migratedProducts = currentProducts.map(normalizeProductSeller);
+      return migratedProducts.some((product, index) => product !== currentProducts[index])
+        ? migratedProducts
+        : currentProducts;
+    });
+    setOrders((currentOrders) => {
+      const migratedOrders = currentOrders.map(normalizeOrderSeller);
+      return migratedOrders.some((order, index) => order !== currentOrders[index])
+        ? migratedOrders
+        : currentOrders;
+    });
+  }, []);
+
+  useEffect(() => {
     if (loadedAccountId === activeAccountId) return;
 
     setCart(loadAccountCollection<CartItem>(
@@ -707,19 +743,19 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
           (order) => order.customerEmail?.trim().toLowerCase() === accountEmail
         );
 
-        const migratedOrdersWithOwnerId = migratedOrders.map((order) => ({
+        const migratedOrdersWithOwnerId = migratedOrders.map((order) => normalizeOrderSeller({
           ...order,
           customerUserId: order.customerUserId || userId
         }));
         let accountOrders = migratedOrdersWithOwnerId;
         if (savedAccountData) {
-          accountOrders = parseAccountArray<Order>(savedAccountData.orders).map((order) => (
-            {
+          accountOrders = parseAccountArray<Order>(savedAccountData.orders).map((order) =>
+            normalizeOrderSeller({
               ...order,
               customerEmail: order.customerEmail || accountEmail,
               customerUserId: order.customerUserId || userId
-            }
-          ));
+            })
+          );
           setAddresses(parseAccountArray<DeliveryAddress>(savedAccountData.addresses));
           setRedemptions(parseAccountArray<RewardRedemption>(savedAccountData.redemptions));
           setCart(parseAccountArray<CartItem>(savedAccountData.cart));
@@ -760,7 +796,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
             showToast(`Platform orders could not be loaded from Supabase: ${managedOrdersError.message}`, 'error');
           } else {
             const managedOrders = parseAccountArray<SupabaseManagedOrderRecord>(managedOrderRows)
-              .map((row) => row.order_data as Order);
+              .map((row) => normalizeOrderSeller(row.order_data as Order));
             setOrders((currentOrders) => [
               ...managedOrders,
               ...currentOrders.filter((order) =>
@@ -1051,7 +1087,9 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       (Boolean(authSession.userId) && order.customerUserId === authSession.userId) ||
       order.customerEmail?.trim().toLowerCase() === authSession.email.trim().toLowerCase()
     )
-    : [];
+    : authSession.isGuest
+      ? orders.filter((order) => order.customerEmail?.trim().toLowerCase() === GUEST_ACCOUNT_ID)
+      : [];
 
   const addToCart = (product: Product, quantity = 1) => {
     setCart((prev) => {

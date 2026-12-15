@@ -228,8 +228,8 @@ export const INITIAL_PRODUCTS: Product[] = [
   {
     id: 'prod-2',
     name: 'Biodegradable Bamboo Toothbrush Trio',
-    brandId: 'brand-2',
-    brandName: 'Eco Living Cambodia',
+    brandId: 'brand-be-eco',
+    brandName: 'BE ECO',
     price: 2.00,
     category: 'Plastic-Free Alternatives',
     image: bambooToothbrushImage,
@@ -303,8 +303,8 @@ export const INITIAL_PRODUCTS: Product[] = [
   {
     id: 'prod-7',
     name: 'Organic Solid Coconut Shampoo Bar',
-    brandId: 'brand-2',
-    brandName: 'Eco Living Cambodia',
+    brandId: 'brand-be-eco',
+    brandName: 'BE ECO',
     price: 6.50,
     category: 'Plastic-Free Alternatives',
     image: shampooBarImage,

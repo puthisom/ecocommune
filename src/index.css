@@ -2,8 +2,8 @@
 @import "leaflet/dist/leaflet.css";
 
 @theme {
-  --font-heading: 'Poppins', sans-serif;
-  --font-sans: 'Inter', sans-serif;
+  --font-heading: 'Poppins', 'Noto Sans Khmer', sans-serif;
+  --font-sans: 'Inter', 'Noto Sans Khmer', sans-serif;
 
   --color-forest: #286B4A;
   --color-forest-dark: #1F543A;
@@ -27,7 +27,7 @@ html {
 
 body {
   margin: 0;
-  font-family: 'Inter', sans-serif;
+  font-family: 'Inter', 'Noto Sans Khmer', sans-serif;
   background-color: #F7F8F2;
   color: #26332B;
   min-width: 320px;
@@ -57,6 +57,10 @@ html.dark [class~="bg-[#F7F8F2]"] {
   background-color: #15221a !important;
 }
 
+html.dark .shop-logo-surface {
+  background-color: #F7F8F2 !important;
+}
+
 html.dark [class~="bg-[#EDF4EB]"] {
   background-color: #20352a !important;
 }
@@ -67,6 +71,10 @@ html.dark [class~="text-[#26332B]"] {
 
 html.dark [class~="text-[#718078]"] {
   color: #aab8ad !important;
+}
+
+html.dark [class~="text-[#286B4A]"] {
+  color: #8fd7a6 !important;
 }
 
 html.dark [class~="border-[#DCE4DB]"] {

@@ -334,6 +334,18 @@ export const ProfilePage: React.FC = () => {
               <Edit2 className="h-3.5 w-3.5 text-[#286B4A]" />
               <span className="max-[359px]:sr-only">{t('Edit Profile')}</span>
             </button>
+            <button
+              onClick={() => setProfileSubTab('settings')}
+              aria-current={profileSubTab === 'settings' ? 'page' : undefined}
+              className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-semibold transition-colors ${
+                profileSubTab === 'settings'
+                  ? 'border-[#A8C5A0] bg-[#EDF4EB] text-[#286B4A]'
+                  : 'border-[#DCE4DB] bg-[#F7F8F2] text-[#26332B] hover:bg-[#EDF4EB]'
+              }`}
+            >
+              <Settings className="h-3.5 w-3.5 text-[#286B4A]" />
+              <span>{t('Settings')}</span>
+            </button>
             {!authSession.isAuthenticated && (
               <button
                 onClick={openLoginPage}
@@ -368,7 +380,7 @@ export const ProfilePage: React.FC = () => {
         </div>
       </section>
 
-      <nav aria-label={t('Profile sections')} className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-5">
+      <nav aria-label={t('Profile sections')} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <button
           onClick={() => setProfileSubTab('rewards')}
           aria-current={profileSubTab === 'rewards' ? 'page' : undefined}
@@ -437,19 +449,6 @@ export const ProfilePage: React.FC = () => {
           </span>
         </button>
 
-        <button
-          onClick={() => setProfileSubTab('settings')}
-          aria-current={profileSubTab === 'settings' ? 'page' : undefined}
-          className={`flex min-h-11 min-w-0 items-center gap-1.5 rounded-xl border px-2.5 py-2 text-left text-[11px] font-semibold transition-colors sm:gap-2 sm:px-3 sm:py-2.5 sm:text-sm ${
-            profileSubTab === 'settings'
-              ? 'border-[#A8C5A0] bg-[#EDF4EB] text-[#286B4A] shadow-sm'
-              : 'border-[#DCE4DB] bg-white text-[#718078] hover:bg-[#F7F8F2] hover:text-[#26332B]'
-          }`}
-        >
-          <Settings className="h-4 w-4 shrink-0" />
-          <span className="min-w-0 flex-1 leading-tight sm:hidden">{t('Settings')}</span>
-          <span className="hidden min-w-0 flex-1 leading-tight sm:inline">{t('Account Settings')}</span>
-        </button>
       </nav>
 
       {/* Tab 1: Eco Rewards */}

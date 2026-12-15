@@ -13,7 +13,6 @@ import {
   EyeOff,
   ArrowRight,
   AlertCircle,
-  Sparkles,
   CheckCircle2,
 } from "lucide-react";
 
@@ -105,25 +104,6 @@ export const LoginPage: React.FC = () => {
       }
     } finally {
       setIsSubmitting(false);
-    }
-  };
-
-  const handleQuickDemoLogin = async () => {
-    setIsSignUp(false);
-    setErrorMsg("");
-    setEmail(roleInfo.demoEmail);
-    setPassword(roleInfo.demoPassword);
-
-    const result = await login({
-      role: selectedRole,
-      email: roleInfo.demoEmail,
-      password: roleInfo.demoPassword,
-      sellerBrandId: selectedRole === "seller" ? sellerBrandId : undefined,
-      isSignUp: false,
-    });
-
-    if (!result.success) {
-      setErrorMsg(result.message);
     }
   };
 
@@ -421,36 +401,6 @@ export const LoginPage: React.FC = () => {
               </button>
             </form>
 
-            {/* Quick Demo Access Box */}
-            <div className="bg-[#EDF4EB]/75 border border-[#A8C5A0] rounded-xl p-4 space-y-2.5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-[#286B4A]">
-                  <Sparkles className="w-4 h-4 text-[#E6B84A]" />
-                  <span>Quick Guest Access ({roleInfo.label})</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleQuickDemoLogin}
-                  className="px-3 py-1.5 bg-[#286B4A] hover:bg-[#1F543A] text-white text-xs font-semibold rounded-lg transition-colors whitespace-nowrap self-start sm:self-auto"
-                >
-                  Fill Demo & Sign In
-                </button>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#26332B] bg-[#FFFFFF]/80 p-2.5 rounded-lg border border-[#DCE4DB]">
-                <div className="truncate">
-                  <span className="text-[#718078]">Email: </span>
-                  <span className="font-mono font-semibold">
-                    {roleInfo.demoEmail}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-[#718078]">Password: </span>
-                  <span className="font-mono font-semibold">
-                    {roleInfo.demoPassword}
-                  </span>
-                </div>
-              </div>
-            </div>
           </div>
 
           {/* Guest Browsing Footer */}
@@ -463,7 +413,7 @@ export const LoginPage: React.FC = () => {
               onClick={continueAsGuest}
               className="font-semibold text-[#286B4A] hover:text-[#1F543A] hover:underline flex items-center gap-1 whitespace-nowrap"
             >
-              <span>Continues As Guest</span>
+              <span>Continue to Marketplace as Guest</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>

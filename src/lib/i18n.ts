@@ -5,17 +5,69 @@ const khmerTranslations: Record<string, string> = {
   Market: 'ទីផ្សារ',
   'Shop Map': 'ផែនទីហាង',
   'Profile & Rewards': 'ប្រវត្តិរូប និងរង្វាន់',
+  'About ecocommune': 'អំពី ecocommune',
+  'About us': 'អំពីយើង',
+  'We are a digital marketplace designed to connect consumers with sustainable local businesses in Phnom Penh, Cambodia. Our platform makes it easier for people to discover, explore, and shop for products that support more responsible consumption.':
+    'យើងជាទីផ្សារឌីជីថលដែលភ្ជាប់អ្នកប្រើប្រាស់ជាមួយអាជីវកម្មក្នុងស្រុកប្រកបដោយចីរភាពនៅភ្នំពេញ ប្រទេសកម្ពុជា។ វេទិការបស់យើងជួយឱ្យមនុស្សស្វែងរក ស្វែងយល់ និងទិញផលិតផលដែលគាំទ្រការប្រើប្រាស់ប្រកបដោយការទទួលខុសត្រូវកាន់តែងាយស្រួល។',
+  'We bring sustainable products and local businesses together in one convenient place, making sustainable shopping more accessible, transparent, and convenient.':
+    'យើងនាំយកផលិតផលប្រកបដោយចីរភាព និងអាជីវកម្មក្នុងស្រុកមកជួបជុំគ្នានៅកន្លែងតែមួយ ដើម្បីធ្វើឱ្យការទិញទំនិញប្រកបដោយចីរភាពកាន់តែងាយស្រួល តម្លាភាព និងងាយស្រួលប្រើ។',
+  'Our Mission': 'បេសកកម្មរបស់យើង',
+  'To encourage sustainable consumption by connecting consumers with local businesses that offer more environmentally responsible products.':
+    'លើកទឹកចិត្តឱ្យមានការប្រើប្រាស់ប្រកបដោយចីរភាព ដោយភ្ជាប់អ្នកប្រើប្រាស់ជាមួយអាជីវកម្មក្នុងស្រុកដែលផ្តល់ផលិតផលប្រកបដោយការទទួលខុសត្រូវចំពោះបរិស្ថាន។',
+  'Our Vision': 'ចក្ខុវិស័យរបស់យើង',
+  'To build a community where sustainable choices become part of everyday life and local businesses are empowered to contribute to a greener future.':
+    'កសាងសហគមន៍មួយដែលជម្រើសប្រកបដោយចីរភាពក្លាយជាផ្នែកមួយនៃជីវិតប្រចាំថ្ងៃ ហើយអាជីវកម្មក្នុងស្រុកមានឱកាសចូលរួមបង្កើតអនាគតបៃតង។',
+  'What We Do': 'អ្វីដែលយើងធ្វើ',
+  'Better discovery. Stronger local connections.': 'ស្វែងរកកាន់តែងាយស្រួល។ ភ្ជាប់ទំនាក់ទំនងក្នុងស្រុកកាន់តែរឹងមាំ។',
+  'Discover Sustainable Products': 'ស្វែងរកផលិតផលប្រកបដោយចីរភាព',
+  'Explore products from local businesses that meet our sustainability criteria.':
+    'ស្វែងយល់ពីផលិតផលរបស់អាជីវកម្មក្នុងស្រុកដែលបំពេញតាមលក្ខខណ្ឌចីរភាពរបស់យើង។',
+  'Connect with Local Businesses': 'ភ្ជាប់ជាមួយអាជីវកម្មក្នុងស្រុក',
+  'Support Cambodian entrepreneurs committed to more responsible practices.':
+    'គាំទ្រសហគ្រិនខ្មែរដែលប្តេជ្ញាអនុវត្តការងារប្រកបដោយការទទួលខុសត្រូវកាន់តែខ្ពស់។',
+  'Find Sustainable Shops': 'ស្វែងរកហាងប្រកបដោយចីរភាព',
+  'Use our shop map to explore participating sustainable businesses.':
+    'ប្រើផែនទីហាងរបស់យើងដើម្បីស្វែងរកអាជីវកម្មប្រកបដោយចីរភាពដែលបានចូលរួម។',
+  'Encourage Better Choices': 'លើកទឹកចិត្តជម្រើសកាន់តែល្អ',
+  'Make it easier to learn about products and choose more responsibly.':
+    'ធ្វើឱ្យការស្វែងយល់អំពីផលិតផល និងការជ្រើសរើសដោយមានការទទួលខុសត្រូវកាន់តែងាយស្រួល។',
+  'Meet Our Team': 'ជួបជាមួយក្រុមរបស់យើង',
+  'Building greener communities together': 'រួមគ្នាកសាងសហគមន៍បៃតង',
+  'ecocommune was founded by passionate students who share an interest in sustainability, digital innovation, and supporting local businesses in Cambodia. Together, we aim to use technology to make sustainable shopping more accessible and encourage positive changes in our communities.':
+    'ecocommune ត្រូវបានបង្កើតឡើងដោយនិស្សិតដែលមានចំណង់ចំណូលចិត្ត និងចែករំលែកចំណាប់អារម្មណ៍លើចីរភាព នវានុវត្តន៍ឌីជីថល និងការគាំទ្រអាជីវកម្មក្នុងស្រុកនៅកម្ពុជា។ យើងចង់ប្រើបច្ចេកវិទ្យាដើម្បីធ្វើឱ្យការទិញទំនិញប្រកបដោយចីរភាពកាន់តែងាយស្រួល និងជំរុញការផ្លាស់ប្តូរជាវិជ្ជមានក្នុងសហគមន៍។',
+  Founder: 'ស្ថាបនិក',
+  'Co-Founder': 'សហស្ថាបនិក',
+  'Technical Lead': 'ប្រធានផ្នែកបច្ចេកទេស',
+  'Our Commitment': 'ការប្តេជ្ញាចិត្តរបស់យើង',
+  'We believe sustainability should be more than just a label. That is why ecocommune focuses on reviewing individual products based on their materials, packaging, reusability, and other relevant sustainability characteristics.':
+    'យើងជឿថាចីរភាពគួរតែមានន័យលើសពីស្លាកសញ្ញា។ ដូច្នេះ ecocommune ពិនិត្យផលិតផលនីមួយៗដោយផ្អែកលើសម្ភារៈ ការវេចខ្ចប់ លទ្ធភាពប្រើឡើងវិញ និងលក្ខណៈពាក់ព័ន្ធផ្សេងៗទៀត។',
+  'Sustainable products available from a local Cambodian business':
+    'ផលិតផលប្រកបដោយចីរភាពពីអាជីវកម្មក្នុងស្រុកនៅកម្ពុជា',
+  'We connect Phnom Penh shoppers with local businesses offering more sustainable products, making responsible shopping easier to discover.':
+    'យើងភ្ជាប់អ្នកទិញនៅភ្នំពេញជាមួយអាជីវកម្មក្នុងស្រុកដែលផ្តល់ផលិតផលប្រកបដោយចីរភាព ដើម្បីឱ្យការទិញទំនិញដោយមានការទទួលខុសត្រូវកាន់តែងាយស្រួល។',
+  'Learn about us': 'ស្វែងយល់អំពីយើង',
   'Shopping Bag': 'កាបូបទិញទំនិញ',
   'Sign Out': 'ចាកចេញ',
   'Sign In': 'ចូលគណនី',
   Guest: 'ភ្ញៀវ',
-  'Thoughtful finds, from local makers': 'ទំនិញល្អៗពីអ្នកផលិតក្នុងស្រុក',
-  'Small choices.': 'ជម្រើសតូចៗ។',
-  'A greener everyday.': 'ជីវិតប្រចាំថ្ងៃកាន់តែបៃតង។',
-  'Shop planet-friendlier essentials and support the Cambodian businesses building a more sustainable future.':
-    'ទិញផលិតផលដែលមិនប៉ះពាល់ដល់ភពផែនដី និងគាំទ្រអាជីវកម្មខ្មែរដែលកំពុងកសាងអនាគតប្រកបដោយចីរភាព។',
+  'Welcome to': 'សូមស្វាគមន៍មកកាន់',
+  'Refill and reuse': 'បំពេញឡើងវិញ និងប្រើប្រាស់ឡើងវិញ',
+  'for a greener home.': 'ដើម្បីគេហដ្ឋានកាន់តែបៃតង។',
+  'Discover refillable and plastic-free essentials from local Cambodian shops.':
+    'ស្វែងរកផលិតផលបំពេញឡើងវិញ និងគ្មានប្លាស្ទិកពីហាងក្នុងស្រុកកម្ពុជា។',
+  'Make room for': 'ផ្តល់កន្លែងសម្រាប់',
+  'better everyday finds.': 'ជម្រើសប្រចាំថ្ងៃកាន់តែល្អ។',
+  'Find thoughtful alternatives for your daily routine, made to be used again and again.':
+    'ស្វែងរកជម្រើសល្អៗសម្រាប់ជីវិតប្រចាំថ្ងៃ ដែលអាចប្រើឡើងវិញបានជាច្រើនដង។',
+  'Shop eco-friendly essentials and support the Cambodian businesses building a more sustainable future.':
+    'ទិញផលិតផលដែលមិនប៉ះពាល់បរិស្ថាន និងគាំទ្រអាជីវកម្មខ្មែរដែលកំពុងកសាងអនាគតប្រកបដោយចីរភាព។',
   'Find Shops': 'ស្វែងរកហាង',
-  'Shop local · Live lighter': 'គាំទ្រហាងក្នុងស្រុក · រស់នៅបែបស្រាល',
+  'Meet Local Shops': 'ស្គាល់ហាងក្នុងស្រុក',
+  'Featured marketplace highlights': 'ចំណុចលេចធ្លោនៃទីផ្សារ',
+  carousel: 'ស្លាយ',
+  slide: 'ស្លាយ',
+  of: 'ក្នុងចំណោម',
+  'Go to slide': 'ទៅកាន់ស្លាយ',
   'Good things grow locally': 'របស់ល្អៗរីកចម្រើនក្នុងស្រុក',
   'Meet our community': 'ស្គាល់សហគមន៍របស់យើង',
   'Find your next favorite': 'ស្វែងរកអ្វីដែលអ្នកចូលចិត្តបន្ទាប់',
