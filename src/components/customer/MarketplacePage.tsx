@@ -92,7 +92,6 @@ const EditorialHome: React.FC<EditorialHomeProps> = ({
       <section id="community-shops" aria-label="Local partner shops" className="scroll-mt-24 py-8 sm:py-10">
         <div className="mb-4 flex items-end justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#718078]">{t('Good things grow locally')}</p>
             <h2 className="mt-1 font-heading text-xl font-bold text-[#26332B] sm:text-2xl">{t('Meet our community')}</h2>
           </div>
         </div>
@@ -138,9 +137,11 @@ const EditorialHome: React.FC<EditorialHomeProps> = ({
       <section id="home-products" className="scroll-mt-24 space-y-4 py-9 sm:py-12">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#718078]">
-              {activeBrandCollection ? `${t('From')} ${activeBrandCollection.name}` : t('A few favorites from local shops')}
-            </p>
+            {activeBrandCollection && (
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#718078]">
+                {t('From')} {activeBrandCollection.name}
+              </p>
+            )}
             <h2 className="mt-1 font-heading text-xl font-bold text-[#26332B] sm:text-2xl">
               {selectedCategory !== 'All' ? t(selectedCategory) : searchQuery ? t('Search results') : t('Our top picks')}
             </h2>
@@ -265,14 +266,20 @@ const EditorialHome: React.FC<EditorialHomeProps> = ({
         </div>
       </section>
 
-      <div className="flex justify-center pt-6">
+      <section className="mt-6 rounded-3xl border border-[#DCE4DB] bg-white px-6 py-7 text-center sm:px-10 sm:py-9">
+        <h2 className="font-heading text-xl font-bold text-[#26332B] sm:text-2xl">
+          About ecocommune
+        </h2>
+        <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-[#718078] sm:text-base">
+          We connect Phnom Penh shoppers with local businesses offering more sustainable products, making responsible shopping easier to discover.
+        </p>
         <button
-          onClick={() => setCustomerTab('map')}
-          className="inline-flex items-center gap-2 rounded-xl border border-[#286B4A] px-5 py-3 text-sm font-semibold text-[#286B4A] transition-colors hover:bg-[#EDF4EB]"
+          onClick={() => setCustomerTab('about')}
+          className="mt-5 inline-flex items-center justify-center rounded-xl border border-[#286B4A] px-5 py-3 text-sm font-semibold text-[#286B4A] transition-colors hover:bg-[#EDF4EB]"
         >
-          {t('Find shops')} <ArrowRight className="h-4 w-4" />
+          Learn about us
         </button>
-      </div>
+      </section>
     </div>
   );
 };

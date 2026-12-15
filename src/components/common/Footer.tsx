@@ -86,6 +86,18 @@ export const Footer: React.FC = () => {
                   onClick={() => {
                     setActiveShopModal(null);
                     setViewRole('customer');
+                    setCustomerTab('about');
+                  }}
+                  className="hover:text-[#286B4A] transition-colors"
+                >
+                  {t('About ecocommune')}
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => {
+                    setActiveShopModal(null);
+                    setViewRole('customer');
                     setProfileSubTab('rewards');
                     setCustomerTab('profile');
                   }}

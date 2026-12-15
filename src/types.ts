@@ -149,7 +149,7 @@ export interface UserProfile {
 
 export type ViewRole = 'customer' | 'seller' | 'admin';
 
-export type CustomerTab = 'marketplace' | 'map' | 'profile';
+export type CustomerTab = 'marketplace' | 'map' | 'profile' | 'about';
 
 export type ProfileSubTab = 'rewards' | 'orders' | 'addresses' | 'favorites' | 'settings';
 

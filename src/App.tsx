@@ -5,6 +5,7 @@ import { BottomNav } from './components/common/BottomNav';
 import { Footer } from './components/common/Footer';
 import { ToastContainer } from './components/common/ToastContainer';
 import { MarketplacePage } from './components/customer/MarketplacePage';
+import { AboutPage } from './components/customer/AboutPage';
 import { ShopMapPage } from './components/customer/ShopMapPage';
 import { ProfilePage } from './components/customer/ProfilePage';
 import { CartDrawer } from './components/customer/CartDrawer';
@@ -96,6 +97,7 @@ const MainLayout: React.FC = () => {
           ) : (
             <>
               {customerTab === 'marketplace' && <MarketplacePage />}
+              {customerTab === 'about' && <AboutPage />}
               {customerTab === 'map' && <ShopMapPage />}
               {customerTab === 'profile' && <ProfilePage />}
             </>
