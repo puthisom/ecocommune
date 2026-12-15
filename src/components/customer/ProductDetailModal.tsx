@@ -5,6 +5,7 @@ import { VerifiedBadge } from '../common/VerifiedBadge';
 import { StarRating } from '../common/StarRating';
 import { getProductRating } from '../../lib/productReviews';
 import { translate } from '../../lib/i18n';
+import { APP_IMAGES, resolveAppImage } from '../../assets/appImages';
 
 export const ProductDetailModal: React.FC = () => {
   const {
@@ -87,12 +88,12 @@ export const ProductDetailModal: React.FC = () => {
         {/* Left Column: Product Image Gallery */}
         <div className="md:w-1/2 bg-[#F7F8F2] relative flex items-center justify-center min-h-[260px] md:min-h-full">
           <img
-            src={product.image}
+            src={resolveAppImage(product.image)}
             alt={t(product.name)}
             referrerPolicy="no-referrer"
             className="w-full h-full object-cover max-h-[360px] md:max-h-full"
             onError={(e) => {
-              (e.target as HTMLImageElement).src = '/src/assets/images/product_bamboo_goods_1794475239108.jpg';
+              (e.target as HTMLImageElement).src = APP_IMAGES.productBambooGoods;
             }}
           />
           <button

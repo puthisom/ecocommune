@@ -21,6 +21,7 @@ import {
   LogOut
 } from 'lucide-react';
 import { Brand, OrderStatus, Product, Reward } from '../../types';
+import { APP_IMAGES, resolveAppImage } from '../../assets/appImages';
 
 export const AdminDashboard: React.FC = () => {
   const {
@@ -480,11 +481,11 @@ export const AdminDashboard: React.FC = () => {
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-2.5">
                           <img
-                            src={prod.image}
+                            src={resolveAppImage(prod.image)}
                             alt={prod.name}
                             className="w-8 h-8 rounded-lg object-cover bg-[#F7F8F2] shrink-0"
                             onError={(e) => {
-                              (e.target as HTMLImageElement).src = '/src/assets/images/product_bamboo_goods_1794475239108.jpg';
+                              (e.target as HTMLImageElement).src = APP_IMAGES.productBambooGoods;
                             }}
                           />
                           <span className="font-semibold text-[#26332B]">{prod.name}</span>

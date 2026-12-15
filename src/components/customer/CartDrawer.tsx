@@ -2,6 +2,7 @@ import React from 'react';
 import { useApp } from '../../context/AppContext';
 import { X, Plus, Minus, Trash2, ShoppingBag, ArrowRight } from 'lucide-react';
 import { translate } from '../../lib/i18n';
+import { APP_IMAGES, resolveAppImage } from '../../assets/appImages';
 
 export const CartDrawer: React.FC = () => {
   const {
@@ -93,12 +94,12 @@ export const CartDrawer: React.FC = () => {
                 className="flex gap-3 p-3 rounded-xl border border-[#DCE4DB] bg-[#FFFFFF] hover:border-[#A8C5A0] transition-colors"
               >
                 <img
-                  src={product.image}
+                  src={resolveAppImage(product.image)}
                   alt={product.name}
                   referrerPolicy="no-referrer"
                   className="w-18 h-18 object-cover rounded-lg shrink-0 bg-[#F7F8F2]"
                   onError={(e) => {
-                    (e.target as HTMLImageElement).src = '/src/assets/images/product_bamboo_goods_1794475239108.jpg';
+                    (e.target as HTMLImageElement).src = APP_IMAGES.productBambooGoods;
                   }}
                 />
                 <div className="flex-1 min-w-0 flex flex-col justify-between">

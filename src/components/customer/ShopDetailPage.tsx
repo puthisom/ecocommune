@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, ExternalLink, Heart, Leaf, MapPin, Navigation, P
 import { ProductCategory } from '../../types';
 import { VerifiedBadge } from '../common/VerifiedBadge';
 import { translate } from '../../lib/i18n';
+import { resolveAppImage } from '../../assets/appImages';
 
 export const ShopDetailPage: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<ProductCategory | 'All'>('All');
@@ -213,7 +214,7 @@ export const ShopDetailPage: React.FC = () => {
                 className="block aspect-square w-full overflow-hidden bg-[#F7F8F2]"
                 aria-label={`${t('View')} ${t(product.name)} ${t('Details')}`}
               >
-                <img src={product.image} alt={t(product.name)} className="h-full w-full object-cover" />
+                <img src={resolveAppImage(product.image)} alt={t(product.name)} className="h-full w-full object-cover" />
               </button>
               <div className="space-y-3 p-3 sm:p-4">
                 <div>

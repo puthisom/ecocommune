@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useApp } from "../../context/AppContext";
 import { ViewRole } from "../../types";
+import { APP_IMAGES } from "../../assets/appImages";
 import {
   User,
   Store,
@@ -195,7 +196,7 @@ export const LoginPage: React.FC = () => {
 
           <div className="relative h-44 sm:h-52 hidden sm:block">
             <img
-              src="/src/assets/images/hero_sustainable_cambodia_1794475237727.jpg"
+              src={APP_IMAGES.hero}
               alt="Sustainable lifestyle products in Cambodia"
               className="w-full h-full object-cover"
             />

@@ -1,4 +1,5 @@
 import { Brand, Product, Reward, RewardRedemption, DeliveryAddress, UserProfile, Order } from '../types';
+import { APP_IMAGES } from '../assets/appImages';
 import steelBottleImage from '../assets/images/pexels-water-bottle.jpg';
 import bambooToothbrushImage from '../assets/images/pexels-bamboo-toothbrush-trio.jpg';
 import herbalSoapImage from '../assets/images/pexels-herbal-soap.jpg';
@@ -424,7 +425,7 @@ export const INITIAL_ORDERS: Order[] = [
         brandName: 'Reuse Market Phnom Penh',
         price: 8.00,
         quantity: 1,
-        image: '/src/assets/images/product_steel_bottle_1794475240391.jpg'
+        image: APP_IMAGES.productSteelBottle
       },
       {
         productId: 'prod-2',
@@ -432,7 +433,7 @@ export const INITIAL_ORDERS: Order[] = [
         brandName: 'Eco Living Cambodia',
         price: 2.00,
         quantity: 2,
-        image: '/src/assets/images/product_bamboo_goods_1794475239108.jpg'
+        image: APP_IMAGES.productBambooGoods
       }
     ],
     subtotal: 12.00,
@@ -457,7 +458,7 @@ export const INITIAL_ORDERS: Order[] = [
         brandName: 'Green Corner Refill Store',
         price: 5.00,
         quantity: 2,
-        image: '/src/assets/images/shop_refill_corner_1794475239956.jpg'
+        image: APP_IMAGES.refillStation
       }
     ],
     subtotal: 10.00,

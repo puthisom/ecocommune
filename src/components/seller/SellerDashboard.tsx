@@ -24,6 +24,7 @@ import { OrderStatus, Product, ProductCategory, ShopCategory } from '../../types
 import { VerifiedBadge } from '../common/VerifiedBadge';
 import { StarRating } from '../common/StarRating';
 import { getProductRating } from '../../lib/productReviews';
+import { APP_IMAGES, resolveAppImage } from '../../assets/appImages';
 
 export const SellerDashboard: React.FC = () => {
   const {
@@ -54,7 +55,7 @@ export const SellerDashboard: React.FC = () => {
   const [prodCategory, setProdCategory] = useState<ProductCategory>('Reusable Products');
   const [prodDescription, setProdDescription] = useState('');
   const [prodSustainabilityNote, setProdSustainabilityNote] = useState('');
-  const [prodImage, setProdImage] = useState('/src/assets/images/product_bamboo_goods_1794475239108.jpg');
+  const [prodImage, setProdImage] = useState(APP_IMAGES.productBambooGoods);
   const [prodInStock, setProdInStock] = useState(true);
 
   // Business profile edit state
@@ -106,7 +107,7 @@ export const SellerDashboard: React.FC = () => {
     setProdCategory('Reusable Products');
     setProdDescription('');
     setProdSustainabilityNote('');
-    setProdImage('/src/assets/images/product_bamboo_goods_1794475239108.jpg');
+    setProdImage(APP_IMAGES.productBambooGoods);
     setProdInStock(true);
     setIsProductModalOpen(true);
   };
@@ -400,11 +401,11 @@ export const SellerDashboard: React.FC = () => {
               >
                 <div className="flex gap-3">
                   <img
-                    src={prod.image}
+                    src={resolveAppImage(prod.image)}
                     alt={prod.name}
                     className="w-20 h-20 object-cover rounded-xl bg-[#F7F8F2] shrink-0"
                     onError={(e) => {
-                      (e.target as HTMLImageElement).src = '/src/assets/images/product_bamboo_goods_1794475239108.jpg';
+                      (e.target as HTMLImageElement).src = APP_IMAGES.productBambooGoods;
                     }}
                   />
                   <div className="min-w-0 flex-1">
@@ -748,10 +749,10 @@ export const SellerDashboard: React.FC = () => {
                   onChange={(e) => setProdImage(e.target.value)}
                   className="w-full px-3 py-2 border border-[#DCE4DB] rounded-lg text-xs bg-white"
                 >
-                  <option value="/src/assets/images/product_bamboo_goods_1794475239108.jpg">Organic Bamboo & Sisal Goods</option>
-                  <option value="/src/assets/images/product_steel_bottle_1794475240391.jpg">Insulated Stainless Steel Ware</option>
-                  <option value="/src/assets/images/shop_refill_corner_1794475239956.jpg">Zero-Waste Liquid Refill Station</option>
-                  <option value="/src/assets/images/hero_sustainable_cambodia_1794475237727.jpg">Eco Lifestyle Fabric Tote</option>
+                  <option value={APP_IMAGES.productBambooGoods}>Organic Bamboo & Sisal Goods</option>
+                  <option value={APP_IMAGES.productSteelBottle}>Insulated Stainless Steel Ware</option>
+                  <option value={APP_IMAGES.refillStation}>Zero-Waste Liquid Refill Station</option>
+                  <option value={APP_IMAGES.hero}>Eco Lifestyle Fabric Tote</option>
                 </select>
               </div>
 

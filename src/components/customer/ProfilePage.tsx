@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { DeliveryAddress, Order, OrderStatus, Reward } from '../../types';
 import { translate } from '../../lib/i18n';
+import { APP_IMAGES, resolveAppImage } from '../../assets/appImages';
 
 const PHNOM_PENH_KHANS = [
   'Doun Penh',
@@ -690,11 +691,11 @@ export const ProfilePage: React.FC = () => {
                       {order.items.map((item, idx) => (
                         <div key={idx} className="flex items-center gap-2 bg-[#F7F8F2] px-2 py-1 rounded-lg text-xs shrink-0 border border-[#DCE4DB]">
                           <img
-                            src={item.image}
+                            src={resolveAppImage(item.image)}
                             alt={item.productName}
                             className="w-6 h-6 rounded object-cover"
                             onError={(e) => {
-                              (e.target as HTMLImageElement).src = '/src/assets/images/product_bamboo_goods_1794475239108.jpg';
+                              (e.target as HTMLImageElement).src = APP_IMAGES.productBambooGoods;
                             }}
                           />
                           <span className="text-[#26332B] font-medium">{item.quantity}x {item.productName}</span>
@@ -838,7 +839,7 @@ export const ProfilePage: React.FC = () => {
                     <div>
                       <div className="relative">
                         <img
-                          src={prod.image}
+                          src={resolveAppImage(prod.image)}
                           alt={prod.name}
                           className="w-full h-32 object-cover rounded-xl mb-2 bg-[#F7F8F2]"
                         />
@@ -1293,7 +1294,7 @@ export const ProfilePage: React.FC = () => {
                 {selectedOrderDetails.items.map((item, idx) => (
                   <div key={idx} className="flex items-center justify-between p-2.5 rounded-xl border border-[#DCE4DB] text-xs">
                     <div className="flex items-center gap-3">
-                      <img src={item.image} alt={item.productName} className="w-10 h-10 object-cover rounded-lg bg-[#F7F8F2]" />
+                      <img src={resolveAppImage(item.image)} alt={item.productName} className="w-10 h-10 object-cover rounded-lg bg-[#F7F8F2]" />
                       <div>
                         <p className="font-semibold text-[#26332B]">{item.productName}</p>
                         <p className="text-[11px] text-[#718078]">{item.brandName} · Qty: {item.quantity}</p>

@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { Brand, Product, ProductCategory } from '../../types';
 import { INITIAL_PRODUCTS } from '../../data/mockData';
-import heroImage from '../../assets/images/hero_sustainable_cambodia_1794475237727.jpg';
+import { APP_IMAGES, resolveAppImage } from '../../assets/appImages';
 import { VerifiedBadge } from '../common/VerifiedBadge';
 import { StarRating } from '../common/StarRating';
 import { getProductRating } from '../../lib/productReviews';
@@ -58,7 +58,7 @@ const EditorialHome: React.FC<EditorialHomeProps> = ({
     <div className="container mx-auto max-w-7xl px-4 pb-4 sm:px-6 sm:pb-8 lg:px-8 lg:pb-14">
       <section className="relative isolate mt-4 flex min-h-[370px] items-end overflow-hidden rounded-[1.75rem] bg-[#26332B] sm:min-h-[450px] lg:min-h-[520px]">
         <img
-          src={heroImage}
+          src={APP_IMAGES.hero}
           alt="A view of Cambodia's natural landscape"
           className="absolute inset-0 -z-20 h-full w-full object-cover"
         />
@@ -153,6 +153,9 @@ const EditorialHome: React.FC<EditorialHomeProps> = ({
             {homeProducts.map((product) => {
               const isFavorite = user.favoriteProductIds.includes(product.id);
               const initialProductImage = INITIAL_PRODUCTS.find((initialProduct) => initialProduct.id === product.id)?.image;
+              const resolvedInitialProductImage = initialProductImage
+                ? resolveAppImage(initialProductImage)
+                : undefined;
               const brand = activeBrands.find((activeBrand) => activeBrand.id === product.brandId);
               const { rating, count } = getProductRating(product, productReviews);
               return (
@@ -164,13 +167,13 @@ const EditorialHome: React.FC<EditorialHomeProps> = ({
                       aria-label={`View ${product.name} details`}
                     >
                       <img
-                        src={product.image}
+                        src={resolveAppImage(product.image)}
                         alt={product.name}
                         referrerPolicy="no-referrer"
                         onError={(event) => {
                           const image = event.currentTarget;
-                          if (initialProductImage && image.getAttribute('src') !== initialProductImage) {
-                            image.src = initialProductImage;
+                          if (resolvedInitialProductImage && image.getAttribute('src') !== resolvedInitialProductImage) {
+                            image.src = resolvedInitialProductImage;
                           } else {
                             image.removeAttribute('src');
                           }
